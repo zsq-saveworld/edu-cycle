@@ -1,0 +1,3 @@
+[submodule "edu-cycle-fronted"]
+	path = edu-cycle-fronted
+	url  = https://gitee.com/mulicy/edu-cycle
