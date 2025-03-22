@@ -4,8 +4,8 @@ import org.springframework.boot.SpringApplication;
 import org.springframework.boot.autoconfigure.SpringBootApplication;
 
 @SpringBootApplication
-public class EduCycleBackendApplication {
+public class EduCycleBackedApplication {
     public static void main(String[] args) {
-        SpringApplication.run(EduCycleBackendApplication.class, args);
+        SpringApplication.run(EduCycleBackedApplication.class, args);
     }
 }
