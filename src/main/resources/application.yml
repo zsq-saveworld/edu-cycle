@@ -16,5 +16,5 @@ mybatis-plus:
 
 # JWT ??
 jwt:
-  secret: educycle-secret-key-123456
+  secret: dGhpcyBpcyBhIHNlY3JldCBrZXkgZm9yIGVkdWN5Y2xlIHByb2plY3Qh
   expiration: 86400 # 24??
