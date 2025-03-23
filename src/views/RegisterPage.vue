@@ -51,31 +51,37 @@ export default {
   },
   methods: {
     async handleRegister() {
-      // 新增密码一致性验证
-      if (this.password !== this.confirmPassword) {
-        this.$message.error('两次密码输入不一致')
-        return
-      }
+    // 密码一致性验证
+    if (this.password !== this.confirmPassword) {
+      this.$message.error('两次输入的密码不一致')
+      return
+    }
 
-      this.isLoading = true
-      try {
-        const response = await this.$axios.post('/auth/register', {
-          username: this.username,
-          password: this.password
-        })
+    // 密码强度验证（至少6位）
+    if (this.password.length < 6) {
+      this.$message.error('密码长度至少6位')
+      return
+    }
 
-        if (response.data.code === 200) {
-          this.$message.success('注册成功')
-          this.$router.push('/login')
-        }
-      } catch (error) {
-        // 新增错误处理
-        const msg = error.response?.data?.message || '注册失败'
-        this.$message.error(msg)
-      } finally {
-        this.isLoading = false
+    this.isLoading = true
+    try {
+      const response = await this.$axios.post('/auth/register', {
+        username: this.username,
+        password: this.password
+      })
+
+      if (response.data.code === 200) {
+        this.$message.success('注册成功，请登录')
+        this.$router.push('/login')
       }
-    },
+    } catch (error) {
+      // 显示后端返回的具体错误信息
+      const msg = error.response?.data?.message || '注册失败'
+      this.$message.error(msg)
+    } finally {
+      this.isLoading = false
+    }
+  },
     goToLogin() {
       this.$router.push('/login')
     }
