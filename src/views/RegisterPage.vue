@@ -51,7 +51,7 @@ export default {
   },
   methods: {
     async handleRegister() {
-      // 客户端验证
+      // 新增密码一致性验证
       if (this.password !== this.confirmPassword) {
         this.$message.error('两次密码输入不一致')
         return
@@ -69,6 +69,7 @@ export default {
           this.$router.push('/login')
         }
       } catch (error) {
+        // 新增错误处理
         const msg = error.response?.data?.message || '注册失败'
         this.$message.error(msg)
       } finally {
