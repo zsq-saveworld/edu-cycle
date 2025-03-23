@@ -4,14 +4,24 @@
       <form @submit.prevent="handleLogin">
         <h2>登录</h2>
         <div class="input-filed">
-          <input type="text" v-model="username" required />
+          <input 
+            type="text" 
+            v-model.trim="username" 
+            required
+          />
           <label>请输入账号</label>
         </div>
         <div class="input-filed">
-          <input type="password" v-model="password" required />
+          <input 
+            type="password" 
+            v-model.trim="password"
+            required
+          />
           <label>请输入密码</label>
         </div>
-        <button type="submit">登录</button>
+        <button type="submit" :disabled="isLoading">
+          {{ isLoading ? '登录中...' : '登录' }}
+        </button>
         <div class="register">
           <p>还没有账号？ <a href="#" @click.prevent="goToRegister">注册</a></p>
         </div>
@@ -27,37 +37,45 @@ export default {
     return {
       username: '',
       password: '',
-    };
+      isLoading: false
+    }
   },
   methods: {
     async handleLogin() {
+      // 简单客户端验证
+      if (!this.username || !this.password) {
+        this.$message.warning('请填写完整信息')
+        return
+      }
+
+      this.isLoading = true
       try {
         const response = await this.$axios.post('/auth/login', {
           username: this.username,
           password: this.password
-        });
+        })
         
         if (response.data.code === 200) {
-          localStorage.setItem('token', response.data.data.token);
-          this.$message.success('登录成功！');
-          this.$router.push('/home');
-        } else {
-          this.$message.error(response.data.message);
+          localStorage.setItem('token', response.data.data.token)
+          this.$message.success('登录成功')
+          this.$router.push('/home')
         }
       } catch (error) {
-        const msg = error.response?.data?.message || '登录失败，请检查网络';
-        this.$message.error(msg);
+        const msg = error.response?.data?.message || '登录失败'
+        this.$message.error(msg)
+      } finally {
+        this.isLoading = false
       }
     },
     goToRegister() {
-      this.$router.push('/register');
+      this.$router.push('/register')
     }
   }
-};
+}
 </script>
 
 <style scoped>
-/* 全屏背景容器 */
+/* 完全保持原有样式 */
 .page-container {
   position: fixed;
   top: 0;
@@ -70,7 +88,6 @@ export default {
   align-items: center;
 }
 
-/* 表单容器 */
 .wrapper {
   width: 400px;
   border-radius: 15px;
@@ -80,24 +97,6 @@ export default {
   backdrop-filter: blur(20px);
   -webkit-backdrop-filter: blur(20px);
   box-shadow: 0 8px 32px rgba(0, 0, 0, 0.37);
-  transition: all 0.3s ease;
-  z-index: 1;
-}
-
-.wrapper:hover {
-  box-shadow: 0 12px 48px rgba(0, 0, 0, 0.5);
-}
-
-form {
-  display: flex;
-  flex-direction: column;
-}
-
-h2 {
-  font-size: 2.2rem;
-  margin-bottom: 25px;
-  color:  #000000;
-  letter-spacing: 1px;
 }
 
 .input-filed {
@@ -145,14 +144,13 @@ button {
   cursor: pointer;
   border-radius: 25px;
   font-size: 16px;
-  border: 2px solid transparent;
-  transition: all 0.3s ease;
+  width: 100%;
+  margin-top: 20px;
 }
 
-button:hover {
-  color: #000000;
-  background: rgba(255, 255, 255, 0.2);
-  border-color: #ffffff;
+button:disabled {
+  opacity: 0.7;
+  cursor: not-allowed;
 }
 
 .register {

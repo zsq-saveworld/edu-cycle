@@ -4,18 +4,32 @@
       <form @submit.prevent="handleRegister">
         <h2>注册</h2>
         <div class="input-filed">
-          <input type="text" v-model="username" required />
+          <input 
+            type="text" 
+            v-model.trim="username" 
+            required
+          />
           <label>请输入账号</label>
         </div>
         <div class="input-filed">
-          <input type="password" v-model="password" required />
+          <input 
+            type="password" 
+            v-model.trim="password"
+            required
+          />
           <label>请输入密码</label>
         </div>
         <div class="input-filed">
-          <input type="password" v-model="confirmPassword" required />
+          <input 
+            type="password" 
+            v-model.trim="confirmPassword"
+            required
+          />
           <label>确认密码</label>
         </div>
-        <button type="submit">注册</button>
+        <button type="submit" :disabled="isLoading">
+          {{ isLoading ? '注册中...' : '注册' }}
+        </button>
         <div class="register">
           <p>已经有账号？ <a href="#" @click.prevent="goToLogin">登录</a></p>
         </div>
@@ -32,37 +46,40 @@ export default {
       username: '',
       password: '',
       confirmPassword: '',
-    };
+      isLoading: false
+    }
   },
   methods: {
     async handleRegister() {
+      // 客户端验证
       if (this.password !== this.confirmPassword) {
-        this.$message.error('两次输入的密码不一致！');
-        return;
+        this.$message.error('两次密码输入不一致')
+        return
       }
-      
+
+      this.isLoading = true
       try {
         const response = await this.$axios.post('/auth/register', {
           username: this.username,
           password: this.password
-        });
+        })
 
         if (response.data.code === 200) {
-          this.$message.success('注册成功，请登录');
-          this.$router.push('/login');
-        } else {
-          this.$message.error(response.data.message);
+          this.$message.success('注册成功')
+          this.$router.push('/login')
         }
       } catch (error) {
-        const msg = error.response?.data?.message || '注册失败，请检查网络';
-        this.$message.error(msg);
+        const msg = error.response?.data?.message || '注册失败'
+        this.$message.error(msg)
+      } finally {
+        this.isLoading = false
       }
     },
     goToLogin() {
-      this.$router.push('/login');
+      this.$router.push('/login')
     }
   }
-};
+}
 </script>
 
 <style scoped>
