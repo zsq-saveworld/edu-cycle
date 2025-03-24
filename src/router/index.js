@@ -22,7 +22,17 @@ const routes = [
     name: 'Home',
     component: () => import('@/views/HomePage.vue'),
     meta: { requiresAuth: true } // 需要登录
-  }
+  },
+  // {
+  //   path: '/home/workbench',
+  //   name: 'Workbench',
+  //   component: () => import('@/views/workbench/Index.vue'),
+  //   meta: { 
+  //     title: '工作台',
+  //     icon: 'Monitor'
+  //   }
+  // }
+  
 ]
 
 const router = createRouter({

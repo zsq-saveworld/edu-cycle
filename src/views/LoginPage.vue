@@ -115,7 +115,7 @@ export default {
   left: 0;
   width: 100vw;
   height: 100vh;
-  background: url('@/assets/login.jpg') center/cover no-repeat;
+  background: url('/src/assets/login.jpg') center/cover no-repeat;
   display: flex;
   justify-content: center;
   align-items: center;

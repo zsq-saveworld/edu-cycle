@@ -1,32 +1,49 @@
 <template>
-    <div class="home-container">
-      <h1>欢迎回来！</h1>
-      <button @click="handleLogout">退出登录</button>
-    </div>
-  </template>
-  
-  <script>
-export default {
-  mounted() {
-    // 添加页面访问时的权限检查
-    if (!localStorage.getItem('token')) {
-      this.$router.replace('/login')
-    }
-  },
-  methods: {
-    handleLogout() {
-      // 可以添加登出API调用
-      localStorage.removeItem('token')
-      this.$message.success('已退出登录')
-      this.$router.push('/login')
-    }
-  }
-}
+  <el-container class="home-container">
+    <!-- 侧边栏必须包裹在 el-aside 中 -->
+    <el-aside width="200px">
+      <sidebar />
+    </el-aside>
+
+    <!-- 主容器 -->
+    <el-container direction="vertical">
+      <!-- 顶部导航栏 -->
+      <el-header height="60px">
+        <app-header />
+      </el-header>
+
+      <!-- 内容区域 -->
+      <el-main>
+        <router-view />
+      </el-main>
+    </el-container>
+  </el-container>
+</template>
+
+<script setup>
+import Sidebar from '@/components/layout/Sidebar.vue'
+import AppHeader from '@/components/layout/AppHeader.vue'
 </script>
-  
-  <style scoped>
-  .home-container {
-    padding: 40px;
-    text-align: center;
-  }
-  </style>
+
+<style scoped>
+.home-container {
+  height: 100vh;
+}
+
+.el-aside {
+  background: #ffffff;
+  border-right: 1px solid #e6e6e6;
+}
+
+.el-header {
+  background: #ffffff;
+  box-shadow: 0 2px 12px rgba(0, 0, 0, 0.05);
+  z-index: 1;
+}
+
+.el-main {
+  background-color: #f5f7fa;
+  padding: 20px;
+  overflow-y: auto; /* 添加滚动控制 */
+}
+</style>
