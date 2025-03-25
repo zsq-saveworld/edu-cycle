@@ -1,6 +1,7 @@
 package com.educycle.service.impl;
 
 import com.baomidou.mybatisplus.core.conditions.query.QueryWrapper;
+import com.educycle.DTO.UserUpdateDTO;
 import com.educycle.entity.User;
 import com.educycle.mapper.UserMapper;
 import com.educycle.service.UserService;
@@ -33,5 +34,15 @@ public class UserServiceImpl implements UserService {
     @Override
     public boolean checkPassword(String rawPassword, String encodedPassword) {
         return passwordEncoder.matches(rawPassword, encodedPassword);
+    }
+
+    @Override
+    public void updateUserInfo(String username, UserUpdateDTO dto) {
+        User user = findByUsername(username);
+        user.setNickname(dto.getNickname());
+        user.setGender(dto.getGender());
+        user.setBio(dto.getBio());
+        user.setBirthday(dto.getBirthday());
+        userMapper.updateById(user);
     }
 }

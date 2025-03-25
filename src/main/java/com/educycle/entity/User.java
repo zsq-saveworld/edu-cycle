@@ -15,4 +15,11 @@ public class User {
     private String avatar;
     private Integer isAdmin;
     private Date createdAt;
+    // User.java 新增字段
+    private String nickname;
+    private Integer gender;
+    private String bio;
+    private Date birthday;
+
+// 自动生成getter/setter（使用Lombok的@Data）
 }
