@@ -1,3 +1,4 @@
+
 import { createRouter, createWebHistory } from 'vue-router'
 
 const routes = [
@@ -5,7 +6,7 @@ const routes = [
     path: '/login',
     name: 'Login',
     component: () => import('@/views/LoginPage.vue'),
-    meta: { guestOnly: true } // 添加此meta用于已登录用户访问控制
+    meta: { guestOnly: true }
   },
   {
     path: '/register',
@@ -21,18 +22,39 @@ const routes = [
     path: '/home',
     name: 'Home',
     component: () => import('@/views/HomePage.vue'),
-    meta: { requiresAuth: true } // 需要登录
-  },
-  // {
-  //   path: '/home/workbench',
-  //   name: 'Workbench',
-  //   component: () => import('@/views/workbench/Index.vue'),
-  //   meta: { 
-  //     title: '工作台',
-  //     icon: 'Monitor'
-  //   }
-  // }
-  
+    meta: { requiresAuth: true },
+    children: [
+      // {
+      //   path: 'workbench',
+      //   name: 'Workbench',
+      //   component: () => import('@/views/workbench/Index.vue'),
+      //   meta: { 
+      //     title: '工作台',
+      //     icon: 'Monitor'
+      //   }
+      // },
+      {
+        path: 'profile',
+        name: 'Profile',
+        component: () => import('@/views/profile/Index.vue'),
+        meta: { 
+          title: '个人中心',
+          requiresAuth: true
+        }
+      },
+      // 商品管理相关路由
+      // {
+      //   path: 'goods/list',
+      //   name: 'GoodsList',
+      //   component: () => import('@/views/goods/List.vue')
+      // },
+      // {
+      //   path: 'goods/publish',
+      //   name: 'GoodsPublish',
+      //   component: () => import('@/views/goods/Publish.vue')
+      // }
+    ]
+  }
 ]
 
 const router = createRouter({
@@ -40,23 +62,22 @@ const router = createRouter({
   routes
 })
 
-// 增强路由守卫逻辑
+// 增强路由守卫
 router.beforeEach((to, from, next) => {
   const isAuthenticated = localStorage.getItem('token')
-  
-  // 已登录用户访问guest页面时重定向到主页
-  if (to.meta.guestOnly && isAuthenticated) {
+  const requiresAuth = to.matched.some(record => record.meta.requiresAuth)
+  const guestOnly = to.matched.some(record => record.meta.guestOnly)
+
+  if (requiresAuth && !isAuthenticated) {
+    next({
+      path: '/login',
+      query: { redirect: to.fullPath }
+    })
+  } else if (guestOnly && isAuthenticated) {
     next('/home')
-    return
+  } else {
+    next()
   }
-  
-  // 需要登录但未认证
-  if (to.meta.requiresAuth && !isAuthenticated) {
-    next('/login')
-    return
-  }
-  
-  next()
 })
 
 export default router
