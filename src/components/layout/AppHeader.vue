@@ -50,26 +50,19 @@ const displayName = computed(() => {
   return userInfo.value.nickname || userInfo.value.username || '未知用户'
 })
 
-// 获取用户信息
+// 修改获取用户信息方法
 const fetchUserInfo = async () => {
   try {
-    console.log('开始获取用户信息...')
-    const { data } = await axios.get('/user/info')
-    console.log('接口响应数据:', data)
-    
-    if (!data) throw new Error('空响应数据')
+    const { data } = await axios.get('/api/user/info')
+    console.log('用户信息响应:', data)
     
     userInfo.value = {
-      username: data.username || '未设置用户名',
-      nickname: data.nickname || data.username || '未设置昵称',
-      avatar: data.avatar || userInfo.value.avatar
+      username: data.username,
+      nickname: data.nickname || data.username, // 处理空昵称
+      avatar: data.avatar
     }
   } catch (error) {
-    console.error('获取用户信息失败:', error)
-    ElMessage.error('用户信息加载失败')
-  } finally {
-    isLoading.value = false
-    console.log('当前用户信息:', userInfo.value)
+    console.error('错误详情:', error.response?.data)
   }
 }
 

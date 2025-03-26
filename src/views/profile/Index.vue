@@ -73,7 +73,7 @@
   <script setup>
   import { ref, onMounted } from 'vue'
   import { ElMessage } from 'element-plus'
-  import axios from '@/axios'
+  import axios from '@/utils/axios'
   
   const userInfo = ref({})
   const userForm = ref({})
