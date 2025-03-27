@@ -23,11 +23,13 @@ public class UserServiceImpl implements UserService {
         return userMapper.selectOne(new QueryWrapper<User>().eq("username", username));
     }
 
+    // UserServiceImpl.java 修改注册逻辑
     @Override
     public void register(String username, String password) {
         User user = new User();
         user.setUsername(username);
         user.setPassword(passwordEncoder.encode(password));
+        user.setNickname(username); // 新增：将用户名设为默认昵称
         userMapper.insert(user);
     }
 
