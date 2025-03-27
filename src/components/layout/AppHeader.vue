@@ -53,17 +53,24 @@ const displayName = computed(() => {
 // 修改获取用户信息方法
 const fetchUserInfo = async () => {
   try {
-    const { data } = await axios.get('/api/user/info')
+    const { data } = await axios.get('user/info')
     console.log('用户信息响应:', data)
     
     userInfo.value = {
-      username: data.username,
-      nickname: data.nickname || data.username, // 处理空昵称
-      avatar: data.avatar
+      username: data.data.username,
+      nickname: data.data.nickname, // 确保正确接收昵称字段
+      avatar: data.data.avatar
     }
+    isLoading.value = false
   } catch (error) {
-    console.error('错误详情:', error.response?.data)
+    console.error('获取用户信息失败:', error)
+    // 失败时使用本地存储的username作为回退
+    userInfo.value.username = localStorage.getItem('username') || '未知用户'
+    isLoading.value = false
   }
+  // 在AppHeader.vue的fetchUserInfo方法中添加
+console.log('原始响应数据:', data)
+console.log('处理后用户信息:', userInfo.value)
 }
 
 // 退出登录（保留原始逻辑并优化）
