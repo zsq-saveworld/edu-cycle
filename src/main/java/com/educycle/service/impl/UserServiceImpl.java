@@ -18,12 +18,24 @@ public class UserServiceImpl implements UserService {
     @Autowired
     private PasswordEncoder passwordEncoder;
 
+    /**
+     * 根据用户名查找用户
+     *
+     * @param username 用户名
+     * @return 用户对象，如果未找到则返回null
+     */
     @Override
     public User findByUsername(String username) {
         return userMapper.selectOne(new QueryWrapper<User>().eq("username", username));
     }
 
-    // UserServiceImpl.java 修改注册逻辑
+    /**
+     * 用户注册方法
+     *
+     * @param username 用户名
+     * @param password 明文密码
+     * 新增：将用户名设为默认昵称
+     */
     @Override
     public void register(String username, String password) {
         User user = new User();
@@ -33,11 +45,24 @@ public class UserServiceImpl implements UserService {
         userMapper.insert(user);
     }
 
+    /**
+     * 检查密码是否匹配
+     *
+     * @param rawPassword 用户输入的明文密码
+     * @param encodedPassword 数据库中存储的加密密码
+     * @return 如果密码匹配返回true，否则返回false
+     */
     @Override
     public boolean checkPassword(String rawPassword, String encodedPassword) {
         return passwordEncoder.matches(rawPassword, encodedPassword);
     }
 
+    /**
+     * 更新用户信息
+     *
+     * @param username 用户名
+     * @param dto 包含用户更新信息的数据传输对象
+     */
     @Override
     public void updateUserInfo(String username, UserUpdateDTO dto) {
         User user = findByUsername(username);

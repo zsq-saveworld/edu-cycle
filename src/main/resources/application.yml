@@ -1,20 +1,20 @@
-server:
-  port: 8081
+  server:
+    port: 8081
 
-spring:
-  datasource:
-    url: jdbc:mysql://localhost:3306/educycle?useSSL=false&serverTimezone=Asia/Shanghai
-    username: root
-    password: 123456
-    driver-class-name: com.mysql.cj.jdbc.Driver
+  spring:
+    datasource:
+      url: jdbc:mysql://localhost:3306/educycle?useSSL=false&serverTimezone=Asia/Shanghai
+      username: root
+      password: 123456
+      driver-class-name: com.mysql.cj.jdbc.Driver
 
-  # MyBatis Plus ??
-mybatis-plus:
-  configuration:
-    map-underscore-to-camel-case: true # ??????
-  mapper-locations: classpath:mapper/*.xml
 
-# JWT ??
-jwt:
-  secret: dGhpcyBpcyBhIHNlY3JldCBrZXkgZm9yIGVkdWN5Y2xlIHByb2plY3Qh
-  expiration: 86400 # 24??
+  mybatis-plus:
+    configuration:
+      map-underscore-to-camel-case: true 
+    mapper-locations: classpath:mapper/*.xml
+
+  
+  jwt:
+    secret: dGhpcyBpcyBhIHNlY3JldCBrZXkgZm9yIGVkdWN5Y2xlIHByb2plY3Qh
+    expiration: 86400 
