@@ -1,32 +1,3 @@
-// // src/utils/axios.js
-// import axios from 'axios'
-
-// const instance = axios.create({
-//   baseURL: 'http://localhost:8081/api', // 根据实际后端地址修改
-//   timeout: 10000,
-//   withCredentials: true
-// })
-
-// // 请求拦截器
-// instance.interceptors.request.use(config => {
-//   const token = localStorage.getItem('token')
-//   if (token) {
-//     config.headers.Authorization = `Bearer ${token}`
-//   }
-//   return config
-// })
-
-// // 响应拦截器
-// instance.interceptors.response.use(
-//   response => response.data,
-//   error => {
-//     console.error('请求错误:', error)
-//     return Promise.reject(error)
-//   }
-// )
-
-// export default instance
-// src/utils/axios.js
 import axios from 'axios'
 import { ElMessage, ElLoading } from 'element-plus'
 
@@ -45,15 +16,15 @@ let loadingInstance
 
 // 请求拦截器
 instance.interceptors.request.use(config => {
-  // 显示加载状态（可根据需要调整）
+  // 显示加载状态
   loadingInstance = ElLoading.service({
     lock: true,
     text: '加载中...',
     background: 'rgba(0, 0, 0, 0.7)'
   })
 
-  // 自动添加API前缀（更灵活）
-  if (!config.url.startsWith('/api/')) {  // 注意这里判断的是'/api/'而不是'/api'
+  // 自动添加API前缀
+  if (!config.url.startsWith('/api/')) { 
     config.url = `/api${config.url.startsWith('/') ? '' : '/'}${config.url}`
   }
 

@@ -12,6 +12,8 @@
             <span class="name">
               <el-icon v-if="isLoading" class="loading-icon"><Loading /></el-icon>
               {{ displayName }}
+
+              <span style="color: red">(实际数据：{{ userInfo.nickname }})</span>
             </span>
           </span>
           <template #dropdown>
@@ -50,27 +52,29 @@ const displayName = computed(() => {
   return userInfo.value.nickname || userInfo.value.username || '未知用户'
 })
 
-// 修改获取用户信息方法
+// 获取用户信息方法
 const fetchUserInfo = async () => {
   try {
-    const { data } = await axios.get('user/info')
-    console.log('用户信息响应:', data)
+    const response = await axios.get('/api/user/info')
+    console.log('[调试] 完整响应:', response)
     
+    // 确保正确访问嵌套数据
+    // const backendData = response.data.data
+    const backendData = response
+    console.log('[调试] 用户数据:', backendData)
+
     userInfo.value = {
-      username: data.data.username,
-      nickname: data.data.nickname, // 确保正确接收昵称字段
-      avatar: data.data.avatar
+      username: backendData?.username || '未知用户',
+      nickname: backendData?.nickname || backendData?.username || '新用户',
+      avatar: backendData?.avatar || 'https://example.com/default-avatar.png'
     }
+    
     isLoading.value = false
   } catch (error) {
     console.error('获取用户信息失败:', error)
-    // 失败时使用本地存储的username作为回退
     userInfo.value.username = localStorage.getItem('username') || '未知用户'
     isLoading.value = false
   }
-  // 在AppHeader.vue的fetchUserInfo方法中添加
-console.log('原始响应数据:', data)
-console.log('处理后用户信息:', userInfo.value)
 }
 
 // 退出登录（保留原始逻辑并优化）
@@ -84,7 +88,7 @@ const logout = () => {
   // 3. 强制刷新页面确保状态清除
   window.location.href = '/login'
   
-  // 可选：如果希望使用路由跳转（不强制刷新）
+  
   // router.replace('/login').then(() => window.location.reload())
 }
 
@@ -114,12 +118,7 @@ onMounted(() => {
   from { transform: rotate(0deg); }
   to { transform: rotate(360deg); }
 }
-
-/* 原有样式保持不变 */
 </style>
-
-<!-- 样式保持不变 -->
-  
   <style scoped>
   .app-header {
     background: #fff;
@@ -132,29 +131,24 @@ onMounted(() => {
     align-items: center;
     height: 60px;
   }
-  
   .menu-btn {
     font-size: 20px;
     margin-right: 20px;
   }
-  
   .title {
     font-size: 18px;
     color: #333;
     flex: 1;
   }
-  
   .user-info {
     display: flex;
     align-items: center;
   }
-  
   .user-name {
     display: flex;
     align-items: center;
     cursor: pointer;
   }
-  
   .name {
     margin-left: 8px;
   }

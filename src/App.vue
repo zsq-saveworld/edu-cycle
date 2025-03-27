@@ -1,8 +1,6 @@
 <template>
   <div id="app">
-    <!-- 测试文本始终显示 -->
-    <div class="debug-text">测试文本</div>
-    <!-- 动态路由视图 -->
+    
     <router-view />
   </div>
 </template>
