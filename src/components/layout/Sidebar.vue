@@ -81,7 +81,7 @@ import {
 .app-sidebar {
   background: #fff;
   border-right: 1px solid #e6e6e6;
-  height: 100vh;
+  height: 90vh;
   transition: all 0.3s ease;
 }
 
@@ -92,7 +92,7 @@ import {
   
   img {
     width: 60px;
-    margin-bottom: 10px;
+    margin-bottom: 15px;
     transition: transform 0.3s ease;
   }
   

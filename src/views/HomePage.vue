@@ -1,7 +1,7 @@
 <template>
   <el-container class="home-container">
     <!-- 侧边栏必须包裹在 el-aside 中 -->
-    <el-aside width="200px">
+    <el-aside width="220px">
       <sidebar />
     </el-aside>
 
