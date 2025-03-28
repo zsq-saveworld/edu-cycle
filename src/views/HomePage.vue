@@ -1,15 +1,15 @@
 <template>
   <el-container class="home-container">
     <!-- 侧边栏必须包裹在 el-aside 中 -->
-    <el-aside width="220px">
-      <sidebar />
+    <el-aside :width="asideWidth">
+      <sidebar :collapsed="isCollapsed" />
     </el-aside>
 
     <!-- 主容器 -->
     <el-container direction="vertical">
       <!-- 顶部导航栏 -->
       <el-header height="60px">
-        <app-header />
+        <app-header @toggle-sidebar="handleToggleSidebar" />
       </el-header>
 
       <!-- 内容区域 -->
@@ -23,6 +23,12 @@
 <script setup>
 import Sidebar from '@/components/layout/Sidebar.vue'
 import AppHeader from '@/components/layout/AppHeader.vue'
+import { ref, computed } from 'vue'
+const isCollapsed = ref(false)
+const asideWidth = computed(() => isCollapsed.value ? '64px' : '220px')
+const handleToggleSidebar = () => {
+  isCollapsed.value = !isCollapsed.value
+}
 </script>
 
 <style scoped>

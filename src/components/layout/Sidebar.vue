@@ -1,17 +1,16 @@
 <template>
-  <el-aside width="220px" class="app-sidebar">
-    <!-- 平台Logo -->
+  <el-aside width="220px" class="app-sidebar" :class="{ 'collapsed': collapsed }">
     <div class="logo">
-      <img src="@/assets/logo.png" alt="校易淘">
-      <h1>校易淘</h1>
+      <img :style="{width: collapsed ? '36px' : '60px'}" src="@/assets/logo.png">
+      <h1 v-show="!collapsed">校易淘</h1>
     </div>
 
     <!-- 导航菜单 -->
     <el-menu
+    :collapse="collapsed"
+      :collapse-transition="false"
       router
       :default-active="$route.path"
-      active-text-color="#409EFF"
-      class="sidebar-menu"
     >
       <!-- 工作台菜单 -->
       <el-menu-item index="/home/workbench">
@@ -75,6 +74,9 @@ import {
   DataAnalysis,
   User
 } from '@element-plus/icons-vue'
+defineProps({
+  collapsed: Boolean
+})
 </script>
 
 <style scoped>
@@ -82,7 +84,7 @@ import {
   background: #fff;
   border-right: 1px solid #e6e6e6;
   height: 90vh;
-  transition: all 0.3s ease;
+  transition: width 0.3s ease;
 }
 
 .logo {
