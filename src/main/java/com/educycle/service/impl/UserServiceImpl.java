@@ -72,4 +72,10 @@ public class UserServiceImpl implements UserService {
         user.setBirthday(dto.getBirthday());
         userMapper.updateById(user);
     }
+
+
+    @Override
+    public void updateAvatar(User user) {
+        userMapper.updateById(user);
+    }
 }

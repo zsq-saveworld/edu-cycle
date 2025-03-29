@@ -12,7 +12,11 @@ import org.springframework.web.bind.annotation.*;
 import java.time.LocalDateTime;
 import java.util.HashMap;
 import java.util.Map;
-
+import org.springframework.web.multipart.MultipartFile;
+import java.nio.file.Files;
+import java.nio.file.Path;
+import java.nio.file.Paths;
+import java.util.UUID;
 // 用户控制器，处理与用户相关的API请求
 @RestController
 @RequestMapping("/api/user")
@@ -83,5 +87,48 @@ public class UserController {
                 )
         );
     }
+    // 在UserController类中新增方法
+    @PostMapping("/avatar")
+    public ResponseEntity<?> uploadAvatar(@RequestParam("avatar") MultipartFile file) {
+        try {
+            // 获取当前用户
+            String username = SecurityContextHolder.getContext().getAuthentication().getName();
+            User user = userService.findByUsername(username);
 
+            // 创建存储目录（示例路径：项目根目录/src/assets/uploads）
+            String uploadDir = "src/assets/uploads/";
+            Path dirPath = Paths.get(uploadDir);
+            if (!Files.exists(dirPath)) {
+                Files.createDirectories(dirPath);
+            }
+
+            // 生成唯一文件名
+            String originalFilename = file.getOriginalFilename();
+            String fileExtension = originalFilename.substring(originalFilename.lastIndexOf("."));
+            String newFilename = UUID.randomUUID() + fileExtension;
+
+            // 保存文件
+            Path filePath = dirPath.resolve(newFilename);
+            Files.copy(file.getInputStream(), filePath);
+
+            // 构建访问路径（根据实际部署调整）
+            String accessPath = "/uploads/" + newFilename;
+
+            // 更新用户头像路径
+            user.setAvatar(accessPath);
+            userService.updateAvatar(user);
+            System.out.println("当前工作目录：" + System.getProperty("user.dir"));
+            System.out.println("目标存储路径：" + dirPath.toAbsolutePath());
+            return ResponseEntity.ok(Map.of(
+                    "code", 200,
+                    "message", "头像上传成功",
+                    "data", Map.of("url", accessPath)
+            ));
+        } catch (Exception e) {
+            return ResponseEntity.status(500).body(Map.of(
+                    "code", 500,
+                    "message", "文件上传失败: " + e.getMessage()
+            ));
+        }
+    }
 }
