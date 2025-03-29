@@ -1,17 +1,35 @@
 <template>
   <div class="profile-container">
-    <!-- 头像展示 -->
+    <!-- 头像展示与上传区域 -->
     <div class="avatar-section">
-      <el-avatar :size="120" :src="userForm.avatar || 'https://cube.elemecdn.com/3/7c/3ea6beec64369c2642b92c6726f1epng.png'" />
+      <!-- 新增上传组件：包裹头像并添加悬停蒙层 -->
+      <el-upload
+        class="avatar-uploader"
+        action="#"
+        :show-file-list="false"
+        :auto-upload="false"
+        :on-change="handleAvatarChange"
+      >
+        <!-- 原有头像展示 -->
+        <el-avatar 
+          :size="120" 
+          :src="userForm.avatar ? `http://localhost:8081${userForm.avatar}` : 'https://cube.elemecdn.com/3/7c/3ea6beec64369c2642b92c6726f1epng.png'"  
+        />
+        <!-- 新增上传提示蒙层 -->
+        <div class="upload-mask">
+          <el-icon><Camera /></el-icon>
+        </div>
+      </el-upload>
     </div>
 
-    <!-- 信息编辑表单 -->
+    <!-- 信息编辑表单（保持原有结构不变） -->
     <el-form 
       :model="userForm" 
       label-width="80px"
       class="info-form"
       ref="formRef"
     >
+      <!-- 原有表单项保持不变 -->
       <el-form-item label="昵称">
         <el-input 
           v-model="userForm.nickname"
@@ -59,6 +77,8 @@
 import { ref, onMounted } from 'vue'
 import { ElMessage } from 'element-plus'
 import axios from '@/utils/axios'
+// 新增图标导入
+import { Camera } from '@element-plus/icons-vue'
 
 const userForm = ref({
   nickname: '',
@@ -70,16 +90,43 @@ const userForm = ref({
 
 const formRef = ref(null)
 
-// 加载用户数据（根据头部组件的API调整）
+// 新增头像上传处理逻辑
+const handleAvatarChange = async (file) => {
+  // 文件格式验证
+  if (!['image/jpeg', 'image/png'].includes(file.raw.type)) {
+    ElMessage.error('仅支持 JPG/PNG 格式')
+    return
+  }
+  
+  // 创建表单数据对象
+  const formData = new FormData()
+  formData.append('avatar', file.raw)
+
+  try {
+    // 调用上传接口
+    const res = await axios.post('/api/user/avatar', formData, {
+      headers: {
+        'Content-Type': 'multipart/form-data'
+      }
+    })
+    
+    // 更新本地头像路径（假设接口返回完整URL）
+    userForm.value.avatar = res.data.data.url
+    ElMessage.success('头像更新成功')
+  } catch (error) {
+    console.error('头像上传失败:', error)
+    ElMessage.error('头像上传失败')
+  }
+}
+
+// 保持原有数据加载逻辑不变
 const loadUserInfo = async () => {
   try {
     const res = await axios.get('/api/user/info')
-    console.log('用户信息响应:', res) // 调试用
+    console.log('用户信息响应:', res)
     
-    // 根据实际API响应结构调整
     const userData = res.data?.data || res.data || res
     
-    // 确保所有字段都有值
     userForm.value = {
       nickname: userData.nickname || '',
       gender: userData.gender || 0,
@@ -88,19 +135,19 @@ const loadUserInfo = async () => {
       avatar: userData.avatar || 'https://cube.elemecdn.com/3/7c/3ea6beec64369c2642b92c6726f1epng.png'
     }
     
-    console.log('表单数据:', userForm.value) // 调试用
+    console.log('表单数据:', userForm.value)
   } catch (error) {
     console.error('获取用户信息失败:', error)
     ElMessage.error('获取用户信息失败')
   }
 }
 
-// 提交修改
+// 保持原有提交逻辑不变
 const submitForm = async () => {
   try {
     await axios.put('/api/user/info', userForm.value)
     ElMessage.success('修改成功')
-    await loadUserInfo() // 重新加载确保数据一致
+    await loadUserInfo()
   } catch (error) {
     console.error('修改失败:', error)
     ElMessage.error('修改失败')
@@ -113,6 +160,7 @@ onMounted(() => {
 </script>
 
 <style scoped>
+/* 保持原有样式不变 */
 .profile-container {
   max-width: 800px;
   margin: 20px auto;
@@ -131,5 +179,32 @@ onMounted(() => {
 .action-buttons {
   margin-top: 30px;
   text-align: center;
+}
+
+/* 新增上传组件样式 */
+.avatar-uploader {
+  position: relative;
+  display: inline-block;
+  cursor: pointer;
+}
+
+.upload-mask {
+  position: absolute;
+  top: 0;
+  left: 0;
+  width: 100%;
+  height: 100%;
+  background: rgba(0,0,0,0.5);
+  border-radius: 50%;
+  opacity: 0;
+  transition: opacity 0.3s;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  color: white;
+}
+
+.avatar-uploader:hover .upload-mask {
+  opacity: 1;
 }
 </style>

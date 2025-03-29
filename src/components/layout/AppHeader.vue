@@ -12,7 +12,11 @@
       <div class="user-info">
         <el-dropdown>
           <span class="user-name">
-            <el-avatar :size="32" :src="userInfo.avatar" />
+            <el-avatar 
+  :size="32" 
+  :src="userInfo.avatar ? `http://localhost:8081${userInfo.avatar}` : 'https://cube.elemecdn.com/3/7c/3ea6beec64369c2642b92c6726f1epng.png'"
+ 
+/>
             <span class="name">
               <el-icon v-if="isLoading" class="loading-icon"><Loading /></el-icon>
               {{ displayName }}
