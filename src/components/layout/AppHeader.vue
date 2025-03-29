@@ -2,7 +2,11 @@
   <header class="app-header">
     <div class="header-content">
       <el-button text class="menu-btn" @click="toggleSidebar">
-        <el-icon><Expand /></el-icon>
+        <el-icon :size="20">
+          <!-- 确保使用正确的图标组件 -->
+          <Fold v-if="!isCollapsed" />
+          <Expand v-else />
+        </el-icon>
       </el-button>
       <h1 class="title">校易淘</h1>
       <div class="user-info">
@@ -31,7 +35,8 @@
 <script setup>
 import { ref, computed, onMounted } from 'vue'
 import { useRouter } from 'vue-router'
-import { Expand, Loading } from '@element-plus/icons-vue'
+// 修改图标导入方式
+import { Loading, Fold, Expand } from '@element-plus/icons-vue'
 import axios from '@/utils/axios'
 import { ElMessage } from 'element-plus'
 
@@ -45,6 +50,7 @@ const userInfo = ref({
   avatar: 'https://cube.elemecdn.com/3/7c/3ea6beec64369c2642b92c6726f1epng.png'
 })
 const isLoading = ref(true)
+const isCollapsed = ref(false)
 
 // 计算显示名称
 const displayName = computed(() => {
@@ -87,9 +93,6 @@ const logout = () => {
   
   // 3. 强制刷新页面确保状态清除
   window.location.href = '/login'
-  
-  
-  // router.replace('/login').then(() => window.location.reload())
 }
 
 // 导航到个人中心
@@ -99,6 +102,7 @@ const goToProfile = () => {
 
 // 侧边栏切换
 const toggleSidebar = () => {
+  isCollapsed.value = !isCollapsed.value
   emit('toggle-sidebar')
 }
 
@@ -118,38 +122,37 @@ onMounted(() => {
   from { transform: rotate(0deg); }
   to { transform: rotate(360deg); }
 }
+
+.app-header {
+  background: #fff;
+  border-bottom: 1px solid #e6e6e6;
+  padding: 0 20px;
+}
+
+.header-content {
+  display: flex;
+  align-items: center;
+  height: 60px;
+}
+.menu-btn {
+  font-size: 20px;
+  margin-right: 20px;
+}
+.title {
+  font-size: 18px;
+  color: #333;
+  flex: 1;
+}
+.user-info {
+  display: flex;
+  align-items: center;
+}
+.user-name {
+  display: flex;
+  align-items: center;
+  cursor: pointer;
+}
+.name {
+  margin-left: 8px;
+}
 </style>
-  <style scoped>
-  .app-header {
-    background: #fff;
-    border-bottom: 1px solid #e6e6e6;
-    padding: 0 20px;
-  }
-  
-  .header-content {
-    display: flex;
-    align-items: center;
-    height: 60px;
-  }
-  .menu-btn {
-    font-size: 20px;
-    margin-right: 20px;
-  }
-  .title {
-    font-size: 18px;
-    color: #333;
-    flex: 1;
-  }
-  .user-info {
-    display: flex;
-    align-items: center;
-  }
-  .user-name {
-    display: flex;
-    align-items: center;
-    cursor: pointer;
-  }
-  .name {
-    margin-left: 8px;
-  }
-  </style>

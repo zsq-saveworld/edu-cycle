@@ -39,6 +39,7 @@ const handleToggleSidebar = () => {
 .el-aside {
   background: #ffffff;
   border-right: 1px solid #e6e6e6;
+  transition: width 0.3s ease-in-out; /* 控制动画时间 */
 }
 
 .el-header {
