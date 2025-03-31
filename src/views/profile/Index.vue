@@ -56,6 +56,26 @@
           value-format="YYYY-MM-DD"
         />
       </el-form-item>
+      <el-form-item label="宿舍">
+  <el-select 
+    v-model="userForm.dorm" 
+    placeholder="请选择宿舍"
+    clearable
+  >
+    <el-option-group
+      v-for="group in dormOptions"
+      :key="group.label"
+      :label="group.label"
+    >
+      <el-option
+        v-for="item in group.options"
+        :key="item.value"
+        :label="item.label"
+        :value="item.value"
+      />
+    </el-option-group>
+  </el-select>
+</el-form-item>
 
       <el-form-item label="个性签名">
         <el-input
@@ -85,7 +105,8 @@ const userForm = ref({
   gender: 0,
   birthday: '',
   bio: '',
-  avatar: ''
+  avatar: '',
+  dorm:'北苑一舍'
 })
 
 const formRef = ref(null)
@@ -132,6 +153,7 @@ const loadUserInfo = async () => {
       gender: userData.gender || 0,
       birthday: userData.birthday || '',
       bio: userData.bio || '',
+      dorm: userData.dorm || '北苑wu舍',
       avatar: userData.avatar || 'https://cube.elemecdn.com/3/7c/3ea6beec64369c2642b92c6726f1epng.png'
     }
     
@@ -157,6 +179,34 @@ const submitForm = async () => {
 onMounted(() => {
   loadUserInfo()
 })
+
+const dormOptions = ref([
+  {
+    label: '北苑',
+    options: [
+      { value: '北苑一舍', label: '北苑一舍' },
+      { value: '北苑二舍', label: '北苑二舍' },
+      { value: '北苑三舍', label: '北苑三舍' },
+      { value: '北苑四舍', label: '北苑四舍' },
+      { value: '北苑五舍', label: '北苑五舍' },
+      { value: '北苑六舍', label: '北苑六舍' },
+      { value: '北苑七舍', label: '北苑七舍' },
+      { value: '北苑八舍', label: '北苑八舍' },
+      { value: '北苑九舍', label: '北苑九舍' },
+      { value: '北苑十舍', label: '北苑十舍' }
+    ]
+  },
+  {
+    label: '南苑',
+    options: [
+      { value: '南苑一舍', label: '南苑一舍' },
+      { value: '南苑二舍', label: '南苑二舍' },
+      { value: '南苑三舍', label: '南苑三舍' },
+      { value: '南苑四舍', label: '南苑四舍' },
+      { value: '南苑五舍', label: '南苑五舍' }
+    ]
+  }
+])
 </script>
 
 <style scoped>

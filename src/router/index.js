@@ -16,7 +16,7 @@ const routes = [
   },
   {
     path: '/',
-    redirect: '/login'
+    redirect: '/shopping'
   },
   {
     path: '/home',
@@ -54,6 +54,11 @@ const routes = [
       //   component: () => import('@/views/goods/Publish.vue')
       // }
     ]
+  },
+  {
+    path:'/shopping',
+    name:'shopping',
+    component:()=>import('@/views/ShoppingPage.vue')
   }
 ]
 
