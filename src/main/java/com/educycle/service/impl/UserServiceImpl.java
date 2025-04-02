@@ -70,6 +70,7 @@ public class UserServiceImpl implements UserService {
         user.setGender(dto.getGender());
         user.setBio(dto.getBio());
         user.setBirthday(dto.getBirthday());
+        user.setDorm(dto.getDorm());
         userMapper.updateById(user);
     }
 

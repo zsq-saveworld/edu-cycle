@@ -53,7 +53,7 @@ public class UserController {
         data.put("birthday", user.getBirthday());
         data.put("bio", user.getBio() != null ? user.getBio() : "");
         data.put("avatar", user.getAvatar() != null ? user.getAvatar() : "/default-avatar.png");
-
+        data.put("dorm", user.getDorm() != null ? user.getDorm() : "");
         // 返回包含用户信息的成功响应
         return ResponseEntity.ok(Map.of(
                 "code", 200,
@@ -87,7 +87,12 @@ public class UserController {
                 )
         );
     }
-    // 在UserController类中新增方法
+
+    /**
+     * 头像上传功能
+     * @param file
+     * @return
+     */
     @PostMapping("/avatar")
     public ResponseEntity<?> uploadAvatar(@RequestParam("avatar") MultipartFile file) {
         try {
@@ -95,7 +100,6 @@ public class UserController {
             String username = SecurityContextHolder.getContext().getAuthentication().getName();
             User user = userService.findByUsername(username);
 
-            // 创建存储目录（示例路径：项目根目录/src/assets/uploads）
             String uploadDir = "src/assets/uploads/";
             Path dirPath = Paths.get(uploadDir);
             if (!Files.exists(dirPath)) {

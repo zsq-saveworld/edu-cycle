@@ -12,4 +12,5 @@ public class UserUpdateDTO {
     private String bio;
     @JsonFormat(pattern = "yyyy-MM-dd")
     private Date birthday;
+    private String dorm;
 }

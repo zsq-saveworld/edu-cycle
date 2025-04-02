@@ -20,6 +20,7 @@ public class User {
     private Integer gender;
     private String bio;
     private Date birthday;
+    private String dorm;
 
 // 自动生成getter/setter（使用Lombok的@Data）
 }
