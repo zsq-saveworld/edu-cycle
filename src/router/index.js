@@ -1,4 +1,3 @@
-
 import { createRouter, createWebHistory } from 'vue-router'
 
 const routes = [
@@ -43,11 +42,15 @@ const routes = [
         }
       },
       // 商品管理相关路由
-      // {
-      //   path: 'goods/list',
-      //   name: 'GoodsList',
-      //   component: () => import('@/views/goods/List.vue')
-      // },
+      {
+        path: 'goods/list',
+        name: 'GoodsList',
+        component: () => import('@/views/goods/List.vue'),
+        meta: {
+          title: '我的发布',
+          requiresAuth: true
+        }
+      },
       // {
       //   path: 'goods/publish',
       //   name: 'GoodsPublish',
@@ -56,9 +59,9 @@ const routes = [
     ]
   },
   {
-    path:'/shopping',
-    name:'shopping',
-    component:()=>import('@/views/ShoppingPage.vue')
+    path: '/shopping',
+    name: 'shopping',
+    component: () => import('@/views/ShoppingPage.vue')
   }
 ]
 
