@@ -21,9 +21,19 @@ public class GoodsServiceImpl  implements GoodsService {
 
     public List<Goods> findByUsername(String username) {
         User user = userService.findByUsername(username);
-        QueryWrapper<Goods> query = new QueryWrapper<>();
-        query.eq("user_id", user.getUserId())
-                .orderByDesc("created_at");
-        return goodsMapper.selectList(query);
+        Integer userId = user.getUserId();
+       //获取用户基本信息
+        List<Goods>goodsList = goodsMapper.selectList(
+                new QueryWrapper<Goods>().eq("user_id",userId)
+        );
+        //图片信息
+        goodsList.forEach(goods -> {
+            List<String>urls=goodsMapper.findImagesByGoodsId(goods.getGoodsId());
+            goods.setImages(urls);
+            if(!urls.isEmpty()){
+                goods.setMainImage(urls.get(0));
+            }
+        });
+        return goodsList;
     }
 }

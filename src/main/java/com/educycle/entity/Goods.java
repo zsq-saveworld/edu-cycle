@@ -36,4 +36,6 @@ public class Goods {
     // 非数据库字段（用于接收图片列表）
     @TableField(exist = false)
     private List<String> images;
+    @TableField(exist = false) // 新增主图字段
+    private String mainImage;
 }
