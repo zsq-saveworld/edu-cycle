@@ -5,7 +5,11 @@
         <div class="filter-header">
           <h2 class="title">我的发布</h2>
           <div class="filter-options">
-            <el-select v-model="filterStatus" placeholder="全部状态">
+            <el-select 
+            v-model="filterStatus" 
+            placeholder="全部状态"
+            @change="handleFilterChange" 
+          >
               <el-option label="全部" value="all"/>
               <el-option label="出售中" value="ON_SALE"/>
               <el-option label="交易中" value="TRADING"/>
@@ -18,10 +22,10 @@
         <div v-loading="loading" class="goods-grid">
           <div v-for="item in goodsList" :key="item.goods_id" class="goods-item">
             <div class="image-container">
-                <h3>11{{ item.main_image }}</h3>
-                <img 
-                    :src="item.main_image ? `http://localhost:8081/${item.main_image}` : '默认图片'" 
-/>
+              <img 
+        :src="item.mainImage ? `http://localhost:8081/goods${item.mainImage}` : '默认图片'"
+        class="goods-image" 
+      />
               <div class="status-tag">
                 <el-tag 
                   :type="statusTypeMap[item.status]"
@@ -39,8 +43,8 @@
               </div>
               <div class="description">{{ item.description }}</div>
               <div class="meta-info">
-                <span>浏览 {{ item.view_count }}</span>
-                <span>发布于 {{ formatTime(item.created_at) }}</span>
+                <span>浏览 {{ item.viewCount }}</span>
+                <span>发布于 {{ formatTime(item.createdAt) }}</span>
               </div>
             </div>
           </div>
@@ -53,7 +57,7 @@
   </template>
   
   <script setup>
-  import { ref, onMounted } from 'vue'
+  import { ref, onMounted,watch } from 'vue'
   import axios from '@/utils/axios'
   import { ElMessage } from 'element-plus'
   import dayjs from 'dayjs'
@@ -74,7 +78,9 @@
   const goodsList = ref([])
   const loading = ref(true)
   const filterStatus = ref('all')
-  
+  watch(filterStatus, (newVal) => {
+  fetchGoodsList()
+})
   // 获取商品数据
   const fetchGoodsList = async () => {
     try {
@@ -124,7 +130,7 @@
   
   .goods-grid {
     display: grid;
-    grid-template-columns: repeat(auto-fill, minmax(280px, 1fr));
+    grid-template-columns: repeat(auto-fill, minmax(240px, 1fr));
     gap: 20px;
   }
   
@@ -141,14 +147,21 @@
   
   .image-container {
     position: relative;
-    height: 200px;
-    background: #f5f7fa;
+  /* 移除固定height */
+  aspect-ratio: 3/4; /* 关键属性：定义3:4比例 */
+  width: 100%; /* 让容器宽度跟随父元素 */
+  background: #f5f7fa;
+  overflow: hidden; /* 隐藏溢出内容 */
+  display: flex;   /* 使用flex布局居中 */
+  align-items: center;
+  justify-content: center;
   }
   
   .goods-image {
-    width: 100%;
+    width: auto;
     height: 100%;
     object-fit: cover;
+    aspect-ratio: 3/4;
   }
   
   .status-tag {
@@ -158,7 +171,11 @@
   }
   
   .goods-info {
-    padding: 15px;
+    flex: 1;
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  padding: 15px;
   }
   
   .price-section {
