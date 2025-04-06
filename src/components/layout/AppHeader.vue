@@ -21,7 +21,7 @@
               <el-icon v-if="isLoading" class="loading-icon"><Loading /></el-icon>
               {{ displayName }}
 
-              <span style="color: red">(实际数据：{{ userInfo.nickname }})</span>
+              
             </span>
           </span>
           <template #dropdown>
