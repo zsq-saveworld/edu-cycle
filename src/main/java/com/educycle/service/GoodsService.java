@@ -1,9 +1,14 @@
 package com.educycle.service;
 
 import com.educycle.entity.Goods;
-
 import java.util.List;
 
-public interface  GoodsService {
+public interface GoodsService {
+    // 原始方法保留（如果有其他代码依赖）
     List<Goods> findByUsername(String username);
+
+    // 新增带状态筛选的方法
+    List<Goods> findByUsernameAndStatus(String username, String status);
+
+    List<Goods> findRandomGoods(int count);
 }
