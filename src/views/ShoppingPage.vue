@@ -573,6 +573,7 @@ const getImageUrl = (imgPath) => {
 
 // 组件挂载时获取数据
 onMounted(() => {
+  fetchUserInfo()
   fetchRandomGoods()
 })
 </script>
