@@ -1,107 +1,187 @@
 <template>
-  <header class="app-header">
-    <div class="header-container">
-      <!-- 左侧logo和导航 -->
-      <div class="header-left">
-        <div class="logo">
-          <img src="@/assets/logo.png" alt="校易淘" />
-          <span class="logo-text">校易淘</span>
+  <div class="main-container">
+    <!-- 头部导航区域 -->
+    <header class="app-header">
+      <div class="header-container">
+        <!-- 左侧logo和导航 -->
+        <div class="header-left">
+          <div class="logo">
+            <img src="@/assets/logo.png" alt="校易淘" />
+            <span class="logo-text">校易淘</span>
+          </div>
+          
+          <el-menu
+            mode="horizontal"
+            :default-active="activeIndex"
+            class="nav-menu"
+            @select="handleSelect"
+          >
+            <el-menu-item index="1">首页</el-menu-item>
+            <el-menu-item index="2">二手市场</el-menu-item>
+            <el-menu-item index="3">校园服务</el-menu-item>
+            <el-menu-item index="4">加入我们</el-menu-item>
+          </el-menu>
         </div>
         
-        <el-menu
-          mode="horizontal"
-          :default-active="activeIndex"
-          class="nav-menu"
-          @select="handleSelect"
-        >
-          <el-menu-item index="1">首页</el-menu-item>
-          <el-menu-item index="2">二手市场</el-menu-item>
-          <el-menu-item index="3">校园服务</el-menu-item>
-          <el-menu-item index="4">闲置发布</el-menu-item>
-        </el-menu>
-      </div>
-      
-      <!-- 中间搜索框 -->
-      <div class="header-center">
-        <el-input
-          placeholder="搜索宝贝/用户"
-          v-model="searchQuery"
-          class="search-input"
-          @keyup.enter="handleSearch"
-        >
-          <template #append>
-            <el-button :icon="Search" @click="handleSearch" />
-          </template>
-        </el-input>
-      </div>
-      
-      <!-- 右侧用户区 -->
-      <div class="header-right">
-        <!-- 发布按钮 -->
-        <el-button 
-          type="text" 
-          class="publish-btn"
-          @click="handlePublish"
-        >
-          <el-icon><Plus /></el-icon>
-          <span>发布</span>
-        </el-button>
-        
-        <!-- 登录状态显示 -->
-        <template v-if="isLoggedIn">
-          <el-dropdown>
-            <span class="user-name">
-              <!-- 用户头像：优先显示服务器返回的头像，否则显示默认头像 -->
-              <el-avatar 
-                :size="32" 
-                :src="userInfo.avatar ? `http://localhost:8081${userInfo.avatar}` : 'https://cube.elemecdn.com/3/7c/3ea6beec64369c2642b92c6726f1epng.png'"
-              />
-              <span class="name">
-                <!-- 数据加载时的旋转图标 -->
-                <el-icon v-if="isLoading" class="loading-icon"><Loading /></el-icon>
-                <!-- 显示处理后的用户名 -->
-                {{ displayName }}
-              </span>
-            </span>
-            <template #dropdown>
-              <el-dropdown-menu>
-                <el-dropdown-item @click="goToProfile">个人中心</el-dropdown-item>
-                <el-dropdown-item divided @click="logout">退出登录</el-dropdown-item>
-              </el-dropdown-menu>
+        <!-- 中间搜索框 -->
+        <div class="header-center">
+          <el-input
+            placeholder="搜索宝贝/用户"
+            v-model="searchQuery"
+            class="search-input"
+            @keyup.enter="handleSearch"
+          >
+            <template #append>
+              <el-button :icon="Search" @click="handleSearch" />
             </template>
-          </el-dropdown>
-        </template>
-        
-        <!-- 未登录状态显示 -->
-        <div v-else class="login-area">
-          <el-button 
-            type="text" 
-            class="login-btn"
-            @click="handleLogin"
-          >
-            登录
-          </el-button>
-          <span class="divider">|</span>
-          <el-button 
-            type="text" 
-            class="register-btn"
-            @click="handleRegister"
-          >
-            注册
-          </el-button>
+          </el-input>
         </div>
+        
+        <!-- 右侧用户区 -->
+        <div class="header-right">
+          <!-- 发布按钮 -->
+          <el-button 
+            type="text" 
+            class="publish-btn"
+            @click="handlePublish"
+          >
+            <el-icon><Plus /></el-icon>
+            <span>发布</span>
+          </el-button>
+          
+          <!-- 登录状态显示 -->
+          <template v-if="isLoggedIn">
+            <el-dropdown>
+              <span class="user-name">
+                <el-avatar 
+                  :size="32" 
+                  :src="userInfo.avatar ? `http://localhost:8081${userInfo.avatar}` : 'https://cube.elemecdn.com/3/7c/3ea6beec64369c2642b92c6726f1epng.png'"
+                />
+                <span class="name">
+                  <el-icon v-if="isLoading" class="loading-icon"><Loading /></el-icon>
+                  {{ displayName }}
+                </span>
+              </span>
+              <template #dropdown>
+                <el-dropdown-menu>
+                  <el-dropdown-item @click="goToProfile">个人中心</el-dropdown-item>
+                  <el-dropdown-item divided @click="logout">退出登录</el-dropdown-item>
+                </el-dropdown-menu>
+              </template>
+            </el-dropdown>
+          </template>
+          
+          <!-- 未登录状态显示 -->
+          <div v-else class="login-area">
+            <el-button 
+              type="text" 
+              class="login-btn"
+              @click="handleLogin"
+            >
+              登录
+            </el-button>
+            <span class="divider">|</span>
+            <el-button 
+              type="text" 
+              class="register-btn"
+              @click="handleRegister"
+            >
+              注册
+            </el-button>
+          </div>
+        </div>
+      </div>
+    </header>
+    
+    <!-- 主体内容区域 -->
+    <div class="content-container">
+      <!-- 左侧分类导航 -->
+      <div class="left-category">
+        <!-- 分类标题 -->
+        <div class="category-title">商品分类</div>
+        <!-- 分类列表 -->
+        <ul class="category-list">
+          <!-- 循环渲染分类项 -->
+          <li 
+            v-for="(category, index) in categories" 
+            :key="index" 
+            class="category-item"
+            @click="handleCategoryClick(category)"
+          >
+            <!-- 分类图标 -->
+            <img :src="category.icon" class="category-icon" />
+            <!-- 分类名称 -->
+            <span>{{ category.name }}</span>
+          </li>
+        </ul>
+      </div>
+      
+      <!-- 中间轮播图 -->
+<div class="middle-carousel">
+  <el-carousel :interval="4000" height="300px">
+    <el-carousel-item v-for="(item, index) in carouselItems" :key="index">
+      <img :src="item.image" class="carousel-image" />
+    </el-carousel-item>
+  </el-carousel>
+</div>
+      
+      <!-- 右侧新闻公告 -->
+      <div class="right-news">
+        <!-- 新闻标题 -->
+        <div class="news-title">校园快讯</div>
+        <!-- 新闻列表 -->
+        <ul class="news-list">
+          <!-- 循环渲染新闻项 -->
+          <li 
+            v-for="(news, index) in newsList" 
+            :key="index" 
+            class="news-item"
+            @click="handleNewsClick(news)"
+          >
+            <!-- 新闻标题（热销标红） -->
+            <span :class="{ 'hot': news.hot }">{{ news.title }}</span>
+            <!-- 发布时间 -->
+            <span class="news-time">{{ news.time }}</span>
+          </li>
+        </ul>
       </div>
     </div>
-  </header>
+    <div class="bottom-recommend">
+        <div class="recommend-header">
+          <img src="@/assets/Love.png" class="love-icon" />
+          <div class="recommend-text">
+            <div class="recommend-title">猜你喜欢</div>
+            <div class="recommend-subtitle">精选商品推荐</div>
+          </div>
+       
+        </div>
+        
+        </div>
+  </div>
+  
 </template>
 
 <script setup>
+// 导入Vue相关功能
 import { ref, computed, onMounted } from 'vue'
+// 导入路由
 import { useRouter } from 'vue-router'
+// 导入Element Plus图标
 import { Search, Plus, Loading } from '@element-plus/icons-vue'
+// 导入axios实例
 import axios from '@/utils/axios'
+// 导入Element Plus消息组件
 import { ElMessage } from 'element-plus'
+//商品分类图标导入
+import user from '@/assets/user.png'
+import bag from '@/assets/Shopping Bag.png'
+import book from '@/assets/book.png'
+import menu from '@/assets/Menu Square.png'
+import photo from '@/assets/photo.png'
+import cloth from '@/assets/cloth.png'
 
+
+// 获取路由实例
 const router = useRouter()
 
 // 当前激活的菜单项
@@ -126,6 +206,91 @@ const displayName = computed(() => {
   return userInfo.value.nickname || userInfo.value.username || '未知用户'
 })
 
+/* 首页数据 */
+// 左侧分类数据
+const categories = ref([
+  { 
+    name: '数码产品', 
+    icon: photo,
+    id: 1 
+  },
+  { 
+    name: '个护美妆', 
+    icon: bag,
+    id: 2 
+  },
+  { 
+    name: '书籍潮玩', 
+    icon: book,
+    id: 3 
+  },
+  { 
+    name: '服饰潮鞋', 
+    icon: cloth,
+    id: 4 
+  },
+  { 
+    name: '其他产品', 
+    icon: menu,
+    id: 5 
+  }
+])
+
+// 轮播图数据
+const carouselItems = ref([
+  { 
+    image: 'https://img.zcool.cn/community/01e6b75d8a5a4ca801209e1f8b3b8b.jpg@1280w_1l_2o_100sh.jpg',
+    title: '新学期二手交易节',
+    link: '/activity/new-term'
+  },
+  { 
+    image: 'https://img.zcool.cn/community/01a5e75d8a5a4ca8012187f4b2f5f7.jpg@1280w_1l_2o_100sh.jpg',
+    title: '毕业季闲置物品大甩卖',
+    link: '/activity/graduation'
+  },
+  { 
+    image: 'https://img.zcool.cn/community/01a5e75d8a5a4ca8012187f4b2f5f7.jpg@1280w_1l_2o_100sh.jpg',
+    title: '校园二手交易平台',
+    link: '/about'
+  }
+])
+
+// 右侧新闻数据
+const newsList = ref([
+  { 
+    title: '【热销】服饰产品全场限时9折', 
+    time: '03-15', 
+    hot: true,
+    id: 1 
+  },
+  { 
+    title: '毕业季闲置交易活动开启', 
+    time: '03-10',
+    id: 2 
+  },
+  { 
+    title: '【公告】平台交易规则更新', 
+    time: '03-05',
+    id: 3 
+  },
+  { 
+    title: '【推荐】高性价比二手笔记本', 
+    time: '03-01', 
+    hot: true,
+    id: 4 
+  },
+  { 
+    title: '校园二手交易安全指南', 
+    time: '02-28',
+    id: 5 
+  },
+  { 
+    title: '新学期二手教材回收活动', 
+    time: '02-25',
+    id: 6 
+  }
+])
+
 /**
  * 获取用户信息
  */
@@ -141,7 +306,7 @@ const fetchUserInfo = async () => {
     
     // 请求用户信息接口
     const response = await axios.get('/api/user/info')
-    // 兼容不同格式的响应数据（有些接口直接返回data，有些是response.data.data）
+    // 兼容不同格式的响应数据
     const userData = response
     
     // 更新用户信息（设置默认值）
@@ -162,10 +327,11 @@ const fetchUserInfo = async () => {
 
 /**
  * 菜单选择处理
+ * @param {string} index 选中的菜单索引
  */
 const handleSelect = (index) => {
   console.log('选中菜单:', index)
-  // 这里可以添加导航逻辑
+  // 根据索引跳转到不同路由
   switch(index) {
     case '1':
       router.push('/')
@@ -174,10 +340,8 @@ const handleSelect = (index) => {
       router.push('/market')
       break
     case '3':
-      router.push('/services')
-      break
     case '4':
-      router.push('/publish')
+      ElMessage.info('功能开发中，敬请期待！')
       break
   }
 }
@@ -192,6 +356,7 @@ const handleSearch = () => {
   }
   console.log('搜索:', searchQuery.value)
   // 实际项目中这里应该跳转到搜索页面或触发搜索
+  router.push({ path: '/search', query: { q: searchQuery.value } })
 }
 
 /**
@@ -205,6 +370,26 @@ const handlePublish = () => {
   }
   console.log('点击发布')
   router.push('/publish')
+}
+
+/**
+ * 分类点击处理
+ * @param {Object} category 分类对象
+ */
+const handleCategoryClick = (category) => {
+  console.log('点击分类:', category.name)
+  // 跳转到分类页面
+  router.push({ path: '/category', query: { id: category.id } })
+}
+
+/**
+ * 新闻点击处理
+ * @param {Object} news 新闻对象
+ */
+const handleNewsClick = (news) => {
+  console.log('点击新闻:', news.title)
+  // 跳转到新闻详情页
+  router.push({ path: '/news', query: { id: news.id } })
 }
 
 /**
@@ -247,10 +432,43 @@ const logout = () => {
 onMounted(() => {
   fetchUserInfo()
 })
+
+
+// 随机推荐商品
+const recommendedGoods = ref([])
+const loadingRecommendations = ref(false)
+
+// 获取随机推荐商品
+const fetchRandomGoods = async () => {
+  try {
+    loadingRecommendations.value = true
+    const response = await axios.get('/api/goods/random', {
+      params: { count: 5 }
+    })
+    recommendedGoods.value = response
+  } catch (error) {
+    console.error('获取推荐商品失败:', error)
+    ElMessage.error('获取推荐商品失败')
+  } finally {
+    loadingRecommendations.value = false
+  }
+}
+
+// 组件挂载时获取随机商品
+onMounted(() => {
+  fetchUserInfo()
+  fetchRandomGoods()
+})
 </script>
 
 <style scoped>
-/* 头部容器样式 */
+/* 全局容器样式 */
+.main-container {
+  background-color: #f5f5f5;
+  min-height: 100vh;
+}
+
+/* 头部导航样式 */
 .app-header {
   background-color: #fff;
   box-shadow: 0 2px 10px rgba(0, 0, 0, 0.05);
@@ -260,7 +478,6 @@ onMounted(() => {
   z-index: 1000;
 }
 
-/* 头部内容容器 */
 .header-container {
   display: flex;
   align-items: center;
@@ -271,14 +488,12 @@ onMounted(() => {
   padding: 0 20px;
 }
 
-/* 左侧区域样式 */
 .header-left {
   display: flex;
   align-items: center;
   height: 100%;
 }
 
-/* logo样式 */
 .logo {
   display: flex;
   align-items: center;
@@ -297,7 +512,6 @@ onMounted(() => {
   color: #ff5000;
 }
 
-/* 导航菜单样式 */
 .nav-menu {
   border-bottom: none;
   height: 100%;
@@ -309,7 +523,6 @@ onMounted(() => {
   padding: 0 15px;
 }
 
-/* 中间搜索区域 */
 .header-center {
   flex: 1;
   max-width: 500px;
@@ -326,13 +539,11 @@ onMounted(() => {
   border-color: #ff5000;
 }
 
-/* 右侧区域样式 */
 .header-right {
   display: flex;
   align-items: center;
 }
 
-/* 发布按钮样式 */
 .publish-btn {
   margin-right: 20px;
   color: #ff5000;
@@ -343,7 +554,6 @@ onMounted(() => {
   margin-left: 5px;
 }
 
-/* 用户信息区域样式 */
 .user-name {
   display: flex;
   align-items: center;
@@ -360,7 +570,6 @@ onMounted(() => {
   white-space: nowrap;
 }
 
-/* 加载动画 */
 .loading-icon {
   animation: rotating 1s linear infinite;
   margin-right: 5px;
@@ -371,7 +580,6 @@ onMounted(() => {
   to { transform: rotate(360deg); }
 }
 
-/* 登录/注册区域样式 */
 .login-area {
   display: flex;
   align-items: center;
@@ -391,11 +599,292 @@ onMounted(() => {
   color: #ff5000;
 }
 
-/* 下拉菜单样式调整 */
 .el-dropdown-menu__item {
   font-size: 14px;
   padding: 0 20px;
   height: 36px;
   line-height: 36px;
+}
+
+/* 主体内容区域样式 */
+.content-container {
+  display: flex;
+  max-width: 1350px;
+  margin: 30px auto;
+  gap: 30px;
+}
+
+/* 左侧分类样式 */
+.left-category {
+  flex: 0 0 200px;
+  background-color: #fff;
+  border-radius: 15px;
+  padding: 15px 0;
+  box-shadow: 0 2px 10px rgba(0, 0, 0, 0.05);
+  margin-left: 10px;
+}
+
+.category-title {
+  padding: 0 15px 10px;
+  font-size: 16px;
+  font-weight: bold;
+  border-bottom: 1px solid #eee;
+  margin-bottom: 10px;
+}
+
+.category-list {
+  list-style: none;
+  padding: 0;
+  margin: 0;
+}
+
+.category-item {
+  display: flex;
+  align-items: center;
+  padding: 12px 15px;
+  cursor: pointer;
+  transition: all 0.3s;
+}
+
+.category-item:hover {
+  background-color: #f8f8f8;
+  color: #ff5000;
+}
+
+.category-icon {
+  width: 20px;
+  height: 20px;
+  margin-right: 10px;
+}
+
+/* 中间轮播图样式 */
+.middle-carousel {
+  flex: 1;
+  border-radius: 8px;
+  overflow: hidden;
+}
+
+.carousel-image {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+
+.carousel-title {
+  position: absolute;
+  bottom: 0;
+  left: 0;
+  right: 0;
+  padding: 15px;
+  background: linear-gradient(transparent, rgba(0,0,0,0.7));
+  color: white;
+  font-size: 18px;
+}
+
+/* 右侧新闻样式 */
+.right-news {
+  flex: 0 0 250px;
+  background-color: #fff;
+  border-radius: 15px;
+  padding: 15px;
+  box-shadow: 0 2px 10px rgba(0, 0, 0, 0.05);
+}
+
+.news-title {
+  font-size: 16px;
+  font-weight: bold;
+  padding-bottom: 10px;
+  border-bottom: 1px solid #eee;
+  margin-bottom: 10px;
+}
+
+.news-list {
+  list-style: none;
+  padding: 0;
+  margin: 0;
+}
+
+.news-item {
+  display: flex;
+  justify-content: space-between;
+  padding: 10px 0;
+  border-bottom: 1px dashed #eee;
+  font-size: 14px;
+  cursor: pointer;
+}
+
+.news-item:hover {
+  color: #ff5000;
+}
+
+.news-item .hot {
+  color: #ff5000;
+  font-weight: bold;
+}
+
+.news-time {
+  color: #999;
+  font-size: 12px;
+}
+/* 猜你喜欢部分样式 */
+.bottom-recommend {
+  max-width: 1350px;
+  margin: 25px auto;
+  padding-left: 20px; /* 向左偏移 */
+}
+.recommend-header {
+  display: flex;
+  align-items: center;
+  margin-bottom: 20px;
+}
+
+.love-icon {
+  width: 40px;
+  height: 40px;
+  margin-right: 15px;
+}
+
+.recommend-text {
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+}
+
+.recommend-title {
+  font-size: 16px;
+  font-weight: bold;
+  color: #ff6b6b; /* 淡红色 */
+  line-height: 1.2;
+}
+
+.recommend-subtitle {
+  font-size: 12px;
+  color: #666;
+  line-height: 1.5;
+}
+
+/* 响应式调整 */
+@media (max-width: 992px) {
+  .bottom-recommend {
+    padding-left: 20px;
+    padding-right: 20px;
+  }
+  
+  .recommend-container {
+    width: auto;
+  }
+}
+/* 响应式调整 */
+@media (max-width: 992px) {
+  .content-container {
+    flex-direction: column;
+  }
+  
+  .left-category, .right-news {
+    flex: 1 1 auto;
+    width: 100%;
+  }
+}
+
+/* 推荐商品部分样式 */
+.recommend-container {
+  background-color: #fff;
+  border-radius: 15px;
+  padding: 20px;
+  margin-top: 15px;
+  box-shadow: 0 2px 10px rgba(0, 0, 0, 0.05);
+}
+
+.goods-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(220px, 1fr));
+  gap: 20px;
+}
+
+.goods-item {
+  border: 1px solid #ebeef5;
+  border-radius: 8px;
+  overflow: hidden;
+  transition: all 0.3s ease;
+  background: white;
+}
+
+.goods-item:hover {
+  box-shadow: 0 2px 12px rgba(0, 0, 0, 0.08);
+  transform: translateY(-2px);
+}
+
+.image-container {
+  position: relative;
+  aspect-ratio: 3/4;
+  background: #f8f9fa;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.goods-image {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  transition: transform 0.3s ease;
+}
+
+.goods-image:hover {
+  transform: scale(1.03);
+}
+
+.status-tag {
+  position: absolute;
+  top: 12px;
+  right: 12px;
+  z-index: 1;
+}
+
+.goods-info {
+  padding: 16px;
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+
+.price-section {
+  display: flex;
+  align-items: baseline;
+  gap: 8px;
+}
+
+.current-price {
+  font-size: 18px;
+  color: #f56c6c;
+  font-weight: 600;
+}
+
+.original-price {
+  color: #909399;
+  font-size: 13px;
+}
+
+.description {
+  color: #606266;
+  font-size: 14px;
+  line-height: 1.4;
+  display: -webkit-box;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 2;
+  overflow: hidden;
+  min-height: 40px;
+}
+
+.meta-info {
+  display: flex;
+  justify-content: space-between;
+  color: #909399;
+  font-size: 12px;
+  margin-top: auto;
+}
+
+.empty-tip {
+  padding: 60px 0;
 }
 </style>
