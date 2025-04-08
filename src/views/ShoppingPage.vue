@@ -117,13 +117,13 @@
       </div>
       
       <!-- 中间轮播图 -->
-<div class="middle-carousel">
-  <el-carousel :interval="4000" height="300px">
-    <el-carousel-item v-for="(item, index) in carouselItems" :key="index">
-      <img :src="item.image" class="carousel-image" />
-    </el-carousel-item>
-  </el-carousel>
-</div>
+      <div class="middle-carousel">
+        <el-carousel :interval="4000" height="300px">
+          <el-carousel-item v-for="(item, index) in carouselItems" :key="index">
+            <img :src="item.image" class="carousel-image" />
+          </el-carousel-item>
+        </el-carousel>
+      </div>
       
       <!-- 右侧新闻公告 -->
       <div class="right-news">
@@ -146,19 +146,64 @@
         </ul>
       </div>
     </div>
+
+    <!-- 猜你喜欢推荐区域 -->
     <div class="bottom-recommend">
-        <div class="recommend-header">
-          <img src="@/assets/Love.png" class="love-icon" />
-          <div class="recommend-text">
-            <div class="recommend-title">猜你喜欢</div>
-            <div class="recommend-subtitle">精选商品推荐</div>
+      <div class="recommend-header">
+        <img src="@/assets/Love.png" class="love-icon" />
+        <div class="recommend-text">
+          <div class="recommend-title">猜你喜欢</div>
+          <div class="recommend-subtitle">精选商品推荐</div>
+        </div>
+      </div>
+      
+       <!-- 商品推荐容器 -->
+  <div class="recommend-container">
+    <!-- 调试信息（开发时可见） -->
+    
+
+    <!-- 商品列表 -->
+    <div v-loading="loadingRecommendations" class="goods-grid">
+      <div 
+        v-for="item in recommendedGoods" 
+        :key="item.goodsId" 
+        class="goods-item"
+      >
+        <div class="image-container">
+          <!-- 修正图片路径处理方式 -->
+          <img 
+            :src="getImageUrl(item.mainImage)" 
+            class="goods-image"
+            @error="handleImageError"
+          />
+          <div class="status-tag">
+            <el-tag type="success" size="small">出售中</el-tag>
           </div>
-       
         </div>
         
+        <div class="goods-info">
+          <div class="price-section">
+            <!-- 确保使用API返回的字段名 -->
+            <span class="current-price">¥{{ item.discountPrice || item.price }}</span>
+            <del v-if="item.discountPrice" class="original-price">¥{{ item.price }}</del>
+          </div>
+          <div class="description">{{ item.description }}</div>
+          <div class="meta-info">
+            <span>浏览 {{ item.viewCount || 0 }}</span>
+            <span>发布于 {{ formatTime(item.createdAt) }}</span>
+          </div>
         </div>
+      </div>
+    </div>
+
+    <!-- 空状态提示 -->
+    <el-empty 
+      v-if="!loadingRecommendations && recommendedGoods.length === 0" 
+      description="暂无推荐商品"
+    />
   </div>
-  
+    </div>
+  </div>
 </template>
 
 <script setup>
@@ -172,15 +217,19 @@ import { Search, Plus, Loading } from '@element-plus/icons-vue'
 import axios from '@/utils/axios'
 // 导入Element Plus消息组件
 import { ElMessage } from 'element-plus'
-//商品分类图标导入
+// 导入dayjs用于时间格式化
+import dayjs from 'dayjs'
+
+// 商品分类图标导入
 import user from '@/assets/user.png'
 import bag from '@/assets/Shopping Bag.png'
 import book from '@/assets/book.png'
 import menu from '@/assets/Menu Square.png'
 import photo from '@/assets/photo.png'
 import cloth from '@/assets/cloth.png'
-
-
+const debug = ref(true); // 调试模式开关
+// 后端API基础URL
+const BASE_URL = 'http://localhost:8081';
 // 获取路由实例
 const router = useRouter()
 
@@ -428,35 +477,102 @@ const logout = () => {
   router.push('/login')            // 跳转到登录页
 }
 
-// 组件挂载时获取用户信息
-onMounted(() => {
-  fetchUserInfo()
-})
+/**
+ * 图片加载失败处理
+ * @param {Event} e 错误事件对象
+ */
+const handleImageError = (e) => {
+  e.target.src = '/default-goods.png'
+}
 
-
-// 随机推荐商品
-const recommendedGoods = ref([])
-const loadingRecommendations = ref(false)
-
-// 获取随机推荐商品
-const fetchRandomGoods = async () => {
+/**
+ * 格式化时间显示
+ * @param {string} timeStr 时间字符串
+ * @returns {string} 格式化后的时间
+ */
+const formatTime = (timeStr) => {
   try {
-    loadingRecommendations.value = true
-    const response = await axios.get('/api/goods/random', {
-      params: { count: 5 }
-    })
-    recommendedGoods.value = response
-  } catch (error) {
-    console.error('获取推荐商品失败:', error)
-    ElMessage.error('获取推荐商品失败')
-  } finally {
-    loadingRecommendations.value = false
+    return dayjs(timeStr).isValid() 
+      ? dayjs(timeStr).format('YYYY-MM-DD')
+      : '未知时间'
+  } catch {
+    return '未知时间'
   }
 }
 
-// 组件挂载时获取随机商品
+// 商品数据
+const recommendedGoods = ref([])
+const loadingRecommendations = ref(false)
+
+/**
+ * 获取完整的图片URL
+ * @param {string} imgPath 图片路径
+ */
+const getImageUrl = (imgPath) => {
+  if (!imgPath) return '/default-goods.png';
+  
+  // 情况1：已经是完整URL
+  if (imgPath.startsWith('http')) return imgPath;
+  
+  return `${BASE_URL}/goods/${imgPath.replace(/^\//, '')}`;
+}
+
+/**
+ * 获取随机推荐商品（关键修正）
+ */
+ const fetchRandomGoods = async () => {
+  try {
+    loadingRecommendations.value = true;
+    
+    // 方案1：先尝试直接获取数据
+    const { data } = await axios.get('/api/goods/random', {
+      params: { count: 5 },
+      transformResponse: [function (data) {
+        console.log('原始响应数据:', data) // 打印最原始响应
+        return JSON.parse(data) // 确保不丢失原始结构
+      }]
+    });
+
+    // 处理多层嵌套情况（根据实际API结构调整）
+    const goodsData = data.data || data;
+    
+    if (!Array.isArray(goodsData)) {
+      throw new Error(`数据格式错误，获取到: ${typeof goodsData}`);
+    }
+
+    // 转换数据格式
+    recommendedGoods.value = goodsData.map(item => ({
+      ...item,
+      mainImage: getImageUrl(item.mainImage),
+      // 确保所有模板使用的字段都存在
+      discountPrice: item.discountPrice ?? item.price,
+      price: item.price,
+      description: item.description || '无描述'
+    }));
+
+  } catch (error) {
+    console.error('完整错误:', {
+      config: error.config,
+      response: error.response?.data
+    });
+    
+    // 方案2：降级使用fetch API
+    try {
+      const fallbackResponse = await fetch(`${BASE_URL}/api/goods/random?count=5`);
+      const fallbackData = await fallbackResponse.json();
+      recommendedGoods.value = Array.isArray(fallbackData) ? fallbackData : [];
+    } catch (fallbackError) {
+      recommendedGoods.value = [];
+      ElMessage.error('商品加载失败，请刷新重试');
+    }
+    
+  } finally {
+    loadingRecommendations.value = false;
+  }
+}
+
+// 组件挂载时获取数据
 onMounted(() => {
-  fetchUserInfo()
   fetchRandomGoods()
 })
 </script>
@@ -726,12 +842,14 @@ onMounted(() => {
   color: #999;
   font-size: 12px;
 }
+
 /* 猜你喜欢部分样式 */
 .bottom-recommend {
   max-width: 1350px;
   margin: 25px auto;
-  padding-left: 20px; /* 向左偏移 */
+  padding-left: 20px;
 }
+
 .recommend-header {
   display: flex;
   align-items: center;
@@ -753,7 +871,7 @@ onMounted(() => {
 .recommend-title {
   font-size: 16px;
   font-weight: bold;
-  color: #ff6b6b; /* 淡红色 */
+  color: #ff6b6b;
   line-height: 1.2;
 }
 
@@ -763,36 +881,14 @@ onMounted(() => {
   line-height: 1.5;
 }
 
-/* 响应式调整 */
-@media (max-width: 992px) {
-  .bottom-recommend {
-    padding-left: 20px;
-    padding-right: 20px;
-  }
-  
-  .recommend-container {
-    width: auto;
-  }
-}
-/* 响应式调整 */
-@media (max-width: 992px) {
-  .content-container {
-    flex-direction: column;
-  }
-  
-  .left-category, .right-news {
-    flex: 1 1 auto;
-    width: 100%;
-  }
-}
-
-/* 推荐商品部分样式 */
+/* 推荐商品容器样式 */
 .recommend-container {
   background-color: #fff;
   border-radius: 15px;
   padding: 20px;
   margin-top: 15px;
   box-shadow: 0 2px 10px rgba(0, 0, 0, 0.05);
+  min-height: 300px; /* 确保有足够高度 */
 }
 
 .goods-grid {
@@ -886,5 +982,45 @@ onMounted(() => {
 
 .empty-tip {
   padding: 60px 0;
+}
+
+/* 响应式调整 */
+@media (max-width: 992px) {
+  .content-container {
+    flex-direction: column;
+  }
+  
+  .left-category, .right-news {
+    flex: 1 1 auto;
+    width: 100%;
+  }
+  
+  .bottom-recommend {
+    padding-left: 20px;
+    padding-right: 20px;
+  }
+  
+  .recommend-container {
+    width: auto;
+  }
+}
+.debug-panel {
+  background: #f8f8f8;
+  padding: 15px;
+  margin-bottom: 20px;
+  border-radius: 4px;
+  border-left: 4px solid #ff5000;
+}
+.debug-panel pre {
+  font-size: 12px;
+  white-space: pre-wrap;
+  word-wrap: break-word;
+}
+
+/* 保持原有样式不变 */
+.goods-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(220px, 1fr));
+  gap: 20px;
 }
 </style>
