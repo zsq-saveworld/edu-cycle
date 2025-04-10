@@ -11,4 +11,6 @@ public interface GoodsService {
     List<Goods> findByUsernameAndStatus(String username, String status);
 
     List<Goods> findRandomGoods(int count);
+
+    List<Goods> findAllGoods(String category, String keyword, int page, int size);
 }

@@ -1,6 +1,7 @@
 package com.educycle.service.impl;
 
 import com.baomidou.mybatisplus.core.conditions.query.QueryWrapper;
+import com.baomidou.mybatisplus.extension.plugins.pagination.Page;
 import com.educycle.entity.Goods;
 import com.educycle.entity.User;
 import com.educycle.mapper.GoodsMapper;
@@ -89,5 +90,27 @@ public class GoodsServiceImpl implements GoodsService {
         processGoodsImages(randomGoods);
 
         return randomGoods;
+    }
+    @Override
+    public List<Goods> findAllGoods(String category, String keyword, int page, int size) {
+        QueryWrapper<Goods> queryWrapper = new QueryWrapper<>();
+        queryWrapper.eq("status", "ON_SALE"); // 只显示在售商品
+
+        if (StringUtils.hasText(category)) {
+            queryWrapper.eq("category", category);
+        }
+
+        if (StringUtils.hasText(keyword)) {
+            queryWrapper.like("description", keyword);
+        }
+
+        // 分页查询
+        Page<Goods> pageInfo = new Page<>(page, size);
+        goodsMapper.selectPage(pageInfo, queryWrapper);
+
+        List<Goods> goodsList = pageInfo.getRecords();
+        processGoodsImages(goodsList);
+
+        return goodsList;
     }
 }

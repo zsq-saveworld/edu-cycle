@@ -37,4 +37,14 @@ public class GoodsController {
         List<Goods> goodsList = goodsService.findRandomGoods(count);
         return ResponseEntity.ok(goodsList);
     }
+
+    @GetMapping("/all")
+    public ResponseEntity<List<Goods>> getAllGoods(
+            @RequestParam(required = false) String category,
+            @RequestParam(required = false) String keyword,
+            @RequestParam(defaultValue = "1") int page,
+            @RequestParam(defaultValue = "10") int size) {
+        List<Goods> goodsList = goodsService.findAllGoods(category, keyword, page, size);
+        return ResponseEntity.ok(goodsList);
+    }
 }
