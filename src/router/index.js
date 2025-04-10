@@ -62,6 +62,12 @@ const routes = [
     path: '/shopping',
     name: 'shopping',
     component: () => import('@/views/ShoppingPage.vue')
+  },
+  {
+    path: '/market',
+    name: 'Market',
+    component: () => import('@/views/Market.vue'),
+    meta: { title: '二手市场' }
   }
 ]
 
