@@ -52,7 +52,10 @@
                   :size="32" 
                   :src="userInfo.avatar ? getFullImageUrl(userInfo.avatar) : defaultAvatar"
                 />
-                <span class="name">{{ displayName }}</span>
+                <span class="name">
+                  <el-icon v-if="isLoading" class="loading-icon"><Loading /></el-icon>
+                  {{ displayName }}
+                </span>
               </span>
               <template #dropdown>
                 <el-dropdown-menu>
@@ -133,7 +136,7 @@
 <script setup>
 import { ref, computed, onMounted } from 'vue'
 import { useRouter } from 'vue-router'
-import { Search, Plus } from '@element-plus/icons-vue'
+import { Search, Plus, Loading } from '@element-plus/icons-vue'
 import axios from '@/utils/axios'
 import { ElMessage } from 'element-plus'
 import dayjs from 'dayjs'
@@ -147,6 +150,7 @@ const defaultGoodsImage = '/default-goods.png'
 
 // 响应式数据
 const isLoggedIn = ref(false)
+const isLoading = ref(true) // 用户信息加载状态
 const userInfo = ref({
   username: '',
   nickname: '',
@@ -161,14 +165,15 @@ const imageLoadErrors = ref({})
 
 // 计算属性
 const displayName = computed(() => {
+  if (isLoading.value) return '加载中...'
   return userInfo.value.nickname || userInfo.value.username || '未知用户'
 })
 
 // 方法定义
 const getFullImageUrl = (path) => {
-  if (!path) return ''
+  if (!path) return defaultAvatar
   if (path.startsWith('http')) return path
-  return `${BASE_URL}${path.startsWith('/') ? '' : '/'}${path}`
+  return `${BASE_URL}${path.startsWith('/') ? path : '/' + path}`
 }
 
 const getGoodsImageUrl = (item) => {
@@ -204,24 +209,32 @@ const formatTime = (timeStr) => {
 
 const fetchUserInfo = async () => {
   try {
+    isLoading.value = true
     const token = localStorage.getItem('token')
     if (!token) {
       isLoggedIn.value = false
+      isLoading.value = false
       return
     }
     
     const response = await axios.get('/api/user/info')
-    if (response.code === 200) {
-      userInfo.value = {
-        username: response.data?.username || '用户',
-        nickname: response.data?.nickname || response.data?.username || '新用户',
-        avatar: response.data?.avatar || ''
-      }
-      isLoggedIn.value = true
+    // 兼容不同格式的响应数据
+    const userData = response.data || response
+    
+    userInfo.value = {
+      username: userData?.username || '未知用户',
+      nickname: userData?.nickname || userData?.username || '新用户',
+      avatar: userData?.avatar || ''
     }
+    
+    isLoggedIn.value = true
   } catch (error) {
     console.error('获取用户信息失败:', error)
     isLoggedIn.value = false
+    // 清除无效token
+    localStorage.removeItem('token')
+  } finally {
+    isLoading.value = false
   }
 }
 
@@ -448,6 +461,16 @@ onMounted(() => {
   overflow: hidden;
   text-overflow: ellipsis;
   white-space: nowrap;
+}
+
+.loading-icon {
+  animation: rotating 1s linear infinite;
+  margin-right: 5px;
+}
+
+@keyframes rotating {
+  from { transform: rotate(0deg); }
+  to { transform: rotate(360deg); }
 }
 
 .login-area {

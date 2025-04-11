@@ -398,16 +398,20 @@ const handleSelect = (index) => {
 /**
  * 搜索处理
  */
-const handleSearch = () => {
+ const handleSearch = () => {
   if (!searchQuery.value.trim()) {
     ElMessage.warning('请输入搜索内容')
     return
   }
-  console.log('搜索:', searchQuery.value)
-  // 实际项目中这里应该跳转到搜索页面或触发搜索
-  router.push({ path: '/search', query: { q: searchQuery.value } })
+  
+  // 跳转到市场页面并传递搜索参数
+  router.push({ 
+    path: '/market', 
+    query: { 
+      keyword: searchQuery.value 
+    }
+  })
 }
-
 /**
  * 发布按钮处理
  */
