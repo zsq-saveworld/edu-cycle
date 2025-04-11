@@ -1,5 +1,5 @@
 <template>
-  <el-aside width="220px" class="app-sidebar" :class="{ 'collapsed': collapsed }">
+  <el-aside width="230px" class="app-sidebar" :class="{ 'collapsed': collapsed }">
     <div class="logo">
       <img :style="{width: collapsed ? '36px' : '60px'}" src="@/assets/logo.png">
       <h1 v-show="!collapsed">校易淘</h1>
@@ -32,10 +32,7 @@
           <el-icon><CirclePlus /></el-icon>
           <span>新品发布</span>
         </el-menu-item>
-        <el-menu-item index="/home/goods/review">
-          <el-icon><Finished /></el-icon>
-          <span>商品审核</span>
-        </el-menu-item>
+        
       </el-sub-menu>
 
       <!-- 交易管理 -->
@@ -44,15 +41,12 @@
         <span>交易订单</span>
       </el-menu-item>
 
-      <!-- 数据统计 -->
-      <el-sub-menu index="data-analysis">
-        <template #title>
-          <el-icon><DataAnalysis /></el-icon>
-          <span>数据分析</span>
-        </template>
-        <el-menu-item index="/home/data/daily">每日统计</el-menu-item>
-        <el-menu-item index="/home/data/weekly">周度报表</el-menu-item>
-      </el-sub-menu>
+        <!-- 新增的二手市场 -->
+        <el-menu-item index="/shopping">
+        <el-icon><ShoppingCart /></el-icon>
+        <span>二手市场</span>
+      </el-menu-item>
+      
 
       <!-- 个人中心 -->
       <el-menu-item index="/home/profile">
@@ -69,10 +63,9 @@ import {
   Goods,
   List,
   CirclePlus,
-  Finished,
   SoldOut,
-  DataAnalysis,
-  User
+  User,
+  ShoppingCart
 } from '@element-plus/icons-vue'
 defineProps({
   collapsed: Boolean
@@ -80,22 +73,22 @@ defineProps({
 </script>
 
 <style scoped>
-.app-sidebar {
-  background: #fff;
-  border-right: 1px solid #e6e6e6;
-  height: 90vh;
-  transition: width 0.3s ease;
-}
-
 .logo {
   padding: 20px;
-  text-align: center;
   border-bottom: 1px solid #eee;
+  /* 新增flex布局设置 */
+  display: flex;
+  flex-direction: column;
+  align-items: center; /* 水平居中 */
+  justify-content: center; /* 垂直居中 */
   
   img {
     width: 60px;
+    height: 60px; /* 固定高宽 */
     margin-bottom: 15px;
-    transition: transform 0.3s ease;
+    transition: all 0.3s ease; /* 过渡所有属性 */
+    object-fit: contain; /* 保持图片比例 */
+    /* 移除不必要的flex设置 */
   }
   
   h1 {
@@ -103,18 +96,19 @@ defineProps({
     color: #303133;
     margin: 0;
     font-weight: 600;
+    text-align: center; /* 确保文字居中 */
+    width: 100%; /* 占据整行 */
   }
 }
 
-.sidebar-menu {
-  border-right: none;
-}
-
-.el-menu-item.is-active {
-  background-color: #f0f7ff !important;
-}
-
-.el-menu-item:hover {
-  background-color: #f5f7fa;
+/* 折叠状态下的调整 */
+.app-sidebar.collapsed .logo {
+  padding: 12px; /* 缩小间距 */
+  
+  img {
+    width: 36px !important;
+    height: 36px !important;
+    margin-bottom: 0; /* 折叠时移除下边距 */
+  }
 }
 </style>
