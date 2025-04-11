@@ -136,7 +136,6 @@
             v-for="(news, index) in newsList" 
             :key="index" 
             class="news-item"
-            @click="handleNewsClick(news)"
           >
             <!-- 新闻标题（热销标红） -->
             <span :class="{ 'hot': news.hot }">{{ news.title }}</span>
@@ -430,21 +429,30 @@ const handlePublish = () => {
  * 分类点击处理
  * @param {Object} category 分类对象
  */
-const handleCategoryClick = (category) => {
+/**
+ * 分类点击处理
+ * @param {Object} category 分类对象
+ */
+ const handleCategoryClick = (category) => {
   console.log('点击分类:', category.name)
-  // 跳转到分类页面
-  router.push({ path: '/category', query: { id: category.id } })
+  // 跳转到市场页面并传递分类参数
+  const categoryMap = {
+    '数码产品': 'digital',
+    '个护美妆': 'beauty',
+    '书籍潮玩': 'book_toy',
+    '服饰潮鞋': 'clothing',
+    '其他产品': 'others'
+  }
+  
+  router.push({ 
+    path: '/market', 
+    query: { 
+      category: categoryMap[category.name] || 'all'
+    }
+  })
 }
 
-/**
- * 新闻点击处理
- * @param {Object} news 新闻对象
- */
-const handleNewsClick = (news) => {
-  console.log('点击新闻:', news.title)
-  // 跳转到新闻详情页
-  router.push({ path: '/news', query: { id: news.id } })
-}
+
 
 /**
  * 登录跳转

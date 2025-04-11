@@ -134,14 +134,15 @@
 </template>
 
 <script setup>
-import { ref, computed, onMounted } from 'vue'
-import { useRouter } from 'vue-router'
+import { ref, computed, onMounted, watch } from 'vue'
+import { useRouter, useRoute } from 'vue-router'
 import { Search, Plus, Loading } from '@element-plus/icons-vue'
 import axios from '@/utils/axios'
 import { ElMessage } from 'element-plus'
 import dayjs from 'dayjs'
 import('@/css/market.css')
 const router = useRouter()
+const route = useRoute()
 
 // 常量定义
 const BASE_URL = 'http://localhost:8081'
@@ -150,7 +151,7 @@ const defaultGoodsImage = '/default-goods.png'
 
 // 响应式数据
 const isLoggedIn = ref(false)
-const isLoading = ref(true) // 用户信息加载状态
+const isLoading = ref(true)
 const userInfo = ref({
   username: '',
   nickname: '',
@@ -179,7 +180,6 @@ const getFullImageUrl = (path) => {
 const getGoodsImageUrl = (item) => {
   if (!item) return defaultGoodsImage
   
-  // 优先使用mainImage，其次使用images数组中的第一张
   const imagePath = item.mainImage || (item.images && item.images[0])
   
   if (!imagePath) return defaultGoodsImage
@@ -218,7 +218,6 @@ const fetchUserInfo = async () => {
     }
     
     const response = await axios.get('/api/user/info')
-    // 兼容不同格式的响应数据
     const userData = response.data || response
     
     userInfo.value = {
@@ -231,7 +230,6 @@ const fetchUserInfo = async () => {
   } catch (error) {
     console.error('获取用户信息失败:', error)
     isLoggedIn.value = false
-    // 清除无效token
     localStorage.removeItem('token')
   } finally {
     isLoading.value = false
@@ -251,7 +249,6 @@ const fetchGoods = async () => {
 
     const response = await axios.get('/api/goods/all', { params })
     
-    // 处理不同响应结构
     const rawData = Array.isArray(response) ? response : 
                    Array.isArray(response.data) ? response.data : 
                    []
@@ -272,11 +269,7 @@ const fetchGoods = async () => {
     }))
     
   } catch (error) {
-    console.error('获取商品列表失败:', {
-      error: error.message,
-      config: error.config,
-      response: error.response?.data
-    })
+    console.error('获取商品列表失败:', error)
     ElMessage.error('商品加载失败，请稍后重试')
   } finally {
     loading.value = false
@@ -321,10 +314,22 @@ const logout = () => {
   router.push('/login')
 }
 
+// 监听路由变化
+watch(() => route.query.category, (newCategory) => {
+  if (newCategory && newCategory !== activeCategory.value) {
+    activeCategory.value = newCategory
+    fetchGoods()
+  }
+})
+
 // 生命周期钩子
 onMounted(() => {
+  // 从URL参数初始化分类
+  if (route.query.category) {
+    activeCategory.value = route.query.category
+  }
+  
   fetchUserInfo()
   fetchGoods()
 })
 </script>
-
