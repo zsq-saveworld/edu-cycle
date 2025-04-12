@@ -422,7 +422,7 @@ const handlePublish = () => {
     return
   }
   console.log('点击发布')
-  router.push('/publish')
+  router.push('/home/goods/publish')
 }
 
 /**

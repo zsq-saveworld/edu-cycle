@@ -299,7 +299,7 @@ const handlePublish = () => {
     router.push('/login')
     return
   }
-  router.push('/publish')
+  router.push('/home/goods/publish')
 }
 
 const handleLogin = () => router.push('/login')

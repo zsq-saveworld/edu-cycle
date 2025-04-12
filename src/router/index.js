@@ -51,11 +51,11 @@ const routes = [
           requiresAuth: true
         }
       },
-      // {
-      //   path: 'goods/publish',
-      //   name: 'GoodsPublish',
-      //   component: () => import('@/views/goods/Publish.vue')
-      // }
+      {
+        path: 'goods/publish',
+        name: 'GoodsPublish',
+        component: () => import('@/views/goods/Publish.vue')
+      }
     ]
   },
   {
