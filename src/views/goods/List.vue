@@ -1,7 +1,7 @@
 <template>
   <div class="goods-list-container">
     <el-card shadow="never" class="main-card">
-      <!-- 修改后的筛选头部 -->
+      <!-- 筛选头部 -->
       <div class="filter-header">
         <h2 class="title">我的发布</h2>
         <div class="filter-options">
@@ -21,12 +21,18 @@
 
       <!-- 商品列表 -->
       <div v-loading="loading" class="goods-grid">
-        <div v-for="item in goodsList" :key="item.goods_id" class="goods-item">
+        <div 
+          v-for="item in goodsList" 
+          :key="item.goods_id" 
+          class="goods-item"
+          @click="handleItemClick(item.goods_id, item.status)"
+        >
           <div class="image-container">
             <img 
-              :src="item.mainImage ? `http://localhost:8081/goods${item.mainImage}` : '/default-goods.png'"
+                :src="item.mainImage ? `http://localhost:8081/goods${item.mainImage}` : '/default-goods.png'"
               class="goods-image"
               @error="handleImageError"
+              @click.stop.prevent
             />
             <div class="status-tag">
               <el-tag 
@@ -63,11 +69,13 @@
 </template>
 
 <script setup>
-import('@/css/list.css')
-import { ref, onMounted, computed } from 'vue'
+import { ref, onMounted } from 'vue'
+import { useRouter } from 'vue-router'
 import axios from '@/utils/axios'
 import { ElMessage } from 'element-plus'
 import dayjs from 'dayjs'
+
+const router = useRouter()
 
 // 商品状态映射
 const statusTextMap = {
@@ -86,17 +94,6 @@ const goodsList = ref([])
 const loading = ref(true)
 const filterStatus = ref('all')
 
-// 新增计算属性
-const currentStatusLabel = computed(() => {
-  const options = [
-    { label: '全部', value: 'all' },
-    { label: '出售中', value: 'ON_SALE' },
-    { label: '交易中', value: 'TRADING' },
-    { label: '已售出', value: 'SOLD' }
-  ]
-  return options.find(opt => opt.value === filterStatus.value)?.label || '全部'
-})
-
 // 获取商品数据
 const fetchGoodsList = async () => {
   try {
@@ -106,7 +103,7 @@ const fetchGoodsList = async () => {
     
     goodsList.value = response.map(item => ({
       ...item,
-      main_image: item.images?.[0]?.image_url || ''
+     main_image: item.images?.[0]?.image_url || ''
     }))
   } catch (error) {
     ElMessage.error('获取商品列表失败')
@@ -132,9 +129,148 @@ const handleImageError = (e) => {
   e.target.src = '/default-goods.png'
 }
 
+// 点击商品项处理
+const handleItemClick = (goodsId, status) => {
+  console.log('正在跳转到编辑页面，商品ID:', goodsId)
+  if (status !== 'ON_SALE') {
+    ElMessage.warning('只有出售中的商品可以编辑')
+    return
+  }
+  router.push(`/home/goods/edit/${goodsId}`)
+    .then(() => console.log('跳转成功'))
+    .catch(err => console.error('路由跳转失败:', err))
+}
+
 onMounted(() => {
   fetchGoodsList()
 })
 </script>
 
-<style scoped src="@/css/list.css"></style>
+<style scoped>
+.goods-list-container {
+  padding: 20px;
+  max-width: 1200px;
+  margin: 0 auto;
+}
+
+.main-card {
+  min-height: 600px;
+  border-radius: 8px;
+}
+
+.filter-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  margin-bottom: 24px;
+  padding: 0 16px;
+}
+
+.title {
+  margin: 0;
+  font-size: 20px;
+  color: #303133;
+}
+
+.filter-options {
+  display: flex;
+  align-items: center;
+  gap: 15px;
+}
+
+.status-selector {
+  width: 120px;
+}
+
+.goods-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(260px, 1fr));
+  gap: 24px;
+  padding: 0 16px;
+}
+
+.goods-item {
+  border: 1px solid #ebeef5;
+  border-radius: 6px;
+  overflow: hidden;
+  transition: all 0.3s ease;
+  background: white;
+  cursor: pointer;
+}
+
+.goods-item:hover {
+  box-shadow: 0 2px 12px rgba(0, 0, 0, 0.08);
+  transform: translateY(-2px);
+}
+
+.image-container {
+  position: relative;
+  aspect-ratio: 3/4;
+  background: #f8f9fa;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.goods-image {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  transition: transform 0.3s ease;
+  pointer-events: none;
+}
+
+.status-tag {
+  position: absolute;
+  top: 12px;
+  right: 12px;
+  z-index: 1;
+}
+
+.goods-info {
+  padding: 16px;
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+
+.price-section {
+  display: flex;
+  align-items: baseline;
+  gap: 8px;
+}
+
+.current-price {
+  font-size: 18px;
+  color: #f56c6c;
+  font-weight: 600;
+}
+
+.original-price {
+  color: #909399;
+  font-size: 13px;
+}
+
+.description {
+  color: #606266;
+  font-size: 14px;
+  line-height: 1.4;
+  display: -webkit-box;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 2;
+  overflow: hidden;
+  min-height: 40px;
+}
+
+.meta-info {
+  display: flex;
+  justify-content: space-between;
+  color: #909399;
+  font-size: 12px;
+  margin-top: auto;
+}
+
+.empty-tip {
+  padding: 60px 0;
+}
+</style>
