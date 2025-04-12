@@ -1,5 +1,6 @@
 package com.educycle.service;
 
+import com.educycle.DTO.GoodsDTO;
 import com.educycle.entity.Goods;
 import java.util.List;
 
@@ -13,4 +14,5 @@ public interface GoodsService {
     List<Goods> findRandomGoods(int count);
 
     List<Goods> findAllGoods(String category, String keyword, int page, int size);
+    Goods publishGoods(String username, GoodsDTO goodsDTO);
 }

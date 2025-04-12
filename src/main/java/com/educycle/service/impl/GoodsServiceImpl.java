@@ -2,6 +2,7 @@ package com.educycle.service.impl;
 
 import com.baomidou.mybatisplus.core.conditions.query.QueryWrapper;
 import com.baomidou.mybatisplus.extension.plugins.pagination.Page;
+import com.educycle.DTO.GoodsDTO;
 import com.educycle.entity.Goods;
 import com.educycle.entity.User;
 import com.educycle.mapper.GoodsMapper;
@@ -9,10 +10,18 @@ import com.educycle.service.GoodsService;
 import com.educycle.service.UserService;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Service;
+import org.springframework.transaction.annotation.Transactional;
 import org.springframework.util.StringUtils;
+import org.springframework.web.multipart.MultipartFile;
 
+import java.io.IOException;
+import java.nio.file.Files;
+import java.nio.file.Path;
+import java.nio.file.Paths;
 import java.util.Collections;
+import java.util.Date;
 import java.util.List;
+import java.util.UUID;
 import java.util.stream.Collectors;
 
 @Service
@@ -20,10 +29,9 @@ public class GoodsServiceImpl implements GoodsService {
 
     @Autowired
     private GoodsMapper goodsMapper;
-
     @Autowired
     private UserService userService;
-
+    private final String baseUploadDir = "src/assets/goods/";
     // 原始方法改为调用新方法
     @Override
     public List<Goods> findByUsername(String username) {
@@ -112,5 +120,58 @@ public class GoodsServiceImpl implements GoodsService {
         processGoodsImages(goodsList);
 
         return goodsList;
+    }
+    @Override
+    @Transactional
+    public Goods publishGoods(String username, GoodsDTO goodsDTO) {
+        User user = userService.findByUsername(username);
+        if (user == null) {
+            throw new RuntimeException("用户不存在");
+        }
+
+        Goods goods = goodsDTO.toEntity();
+        goods.setUserId(user.getUserId());
+        goods.setStatus("ON_SALE");
+        goods.setViewCount(0);
+        goods.setCreatedAt(new Date());
+        goodsMapper.insert(goods);
+
+        // 传入分类参数
+        if (goodsDTO.getImages() != null && !goodsDTO.getImages().isEmpty()) {
+            saveGoodsImages(goods.getGoodsId(), goodsDTO.getCategory(), goodsDTO.getImages());
+        }
+
+        return goods;
+    }
+
+
+    private void saveGoodsImages(Integer goodsId, String category, List<MultipartFile> images) {
+        try {
+            // 创建分类目录（如：src/assets/goods/digital/）
+            String categoryDir = baseUploadDir + category.toLowerCase() + "/";
+            Path dirPath = Paths.get(categoryDir);
+            if (!Files.exists(dirPath)) {
+                Files.createDirectories(dirPath);
+            }
+
+            for (int i = 0; i < images.size(); i++) {
+                MultipartFile file = images.get(i);
+                String originalFilename = file.getOriginalFilename();
+                String fileExtension = originalFilename.substring(originalFilename.lastIndexOf("."));
+
+                // 生成文件名：商品ID-序号.扩展名（如：1-1.jpg）
+                String newFilename = goodsId + "-" + (i + 1) + fileExtension;
+
+                // 保存文件到分类目录
+                Path filePath = dirPath.resolve(newFilename);
+                Files.copy(file.getInputStream(), filePath);
+
+                // 数据库存储路径格式：/digital/1-1.jpg
+                String dbPath = "/" + category.toLowerCase() + "/" + newFilename;
+                goodsMapper.insertGoodsImage(goodsId, dbPath);
+            }
+        } catch (IOException e) {
+            throw new RuntimeException("图片保存失败", e);
+        }
     }
 }
