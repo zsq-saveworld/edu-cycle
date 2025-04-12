@@ -1,8 +1,8 @@
 <template>
-  <el-aside width="230px" class="app-sidebar" :class="{ 'collapsed': collapsed }">
+   <el-aside width="230px" class="app-sidebar" :class="{ 'collapsed': collapsed }">
     <div class="logo">
-      <img :style="{width: collapsed ? '36px' : '60px'}" src="@/assets/logo.png">
-      <h1 v-show="!collapsed">校易淘</h1>
+      <img class="logo-main" src="@/assets/logo.png">
+      <img class="logo-text" src="@/assets/logofont.png" v-show="!collapsed"/>
     </div>
 
     <!-- 导航菜单 -->
@@ -76,20 +76,48 @@ defineProps({
 .logo {
   padding: 20px;
   border-bottom: 1px solid #eee;
-  /* 新增flex布局设置 */
   display: flex;
   flex-direction: column;
-  align-items: center; /* 水平居中 */
-  justify-content: center; /* 垂直居中 */
-  
-  img {
-    width: 60px;
-    height: 60px; /* 固定高宽 */
-    margin-bottom: 15px;
-    transition: all 0.3s ease; /* 过渡所有属性 */
-    object-fit: contain; /* 保持图片比例 */
-    /* 移除不必要的flex设置 */
-  }
+  align-items: center;
+  justify-content: center;
+  position: relative; /* 新增，为子元素定位提供基准 */
+  height: 120px; /* 增加高度以容纳重叠的图片 */
+}
+
+.logo-main {
+  width: 80px; /* 放大主logo */
+  height: 80px;
+  object-fit: contain;
+  position: relative; /* 允许z-index生效 */
+  z-index: 2; /* 主logo在上层 */
+  margin-bottom: 10px; /* 让文字logo向上移动20px */
+  transition: all 0.3s ease;
+}
+
+.logo-text {
+  width: 100px; /* 放大文字logo */
+  height: auto; /* 保持原始比例 */
+  object-fit: contain;
+  position: relative;
+  z-index: 1; /* 文字logo在下层 */
+  transition: all 0.3s ease;
+}
+
+/* 折叠状态下的调整 */
+.app-sidebar.collapsed .logo {
+  padding: 15px;
+  height: 80px; /* 折叠时减小高度 */
+}
+
+.app-sidebar.collapsed .logo-main {
+  width: 50px !important;
+  height: 50px !important;
+  margin-bottom: 0; /* 折叠时取消重叠 */
+}
+
+.app-sidebar.collapsed .logo-text {
+  display: none; /* 折叠时隐藏文字logo */
+}
   
   h1 {
     font-size: 18px;
@@ -99,7 +127,7 @@ defineProps({
     text-align: center; /* 确保文字居中 */
     width: 100%; /* 占据整行 */
   }
-}
+
 
 /* 折叠状态下的调整 */
 .app-sidebar.collapsed .logo {

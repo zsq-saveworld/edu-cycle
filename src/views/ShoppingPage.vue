@@ -6,8 +6,8 @@
         <!-- 左侧logo和导航 -->
         <div class="header-left">
           <div class="logo">
-            <img src="@/assets/logo.png" alt="校易淘" />
-            <span class="logo-text">校易淘</span>
+            <img src="@/assets/logo.png"/>
+            <img src="@/assets/logofont.png"  />
           </div>
           
           <el-menu
@@ -226,6 +226,7 @@ import book from '@/assets/book.png'
 import menu from '@/assets/Menu Square.png'
 import photo from '@/assets/photo.png'
 import cloth from '@/assets/cloth.png'
+import lun from '@/assets/lun.png'
 import('@/css/shopping.css')
 const debug = ref(true); // 调试模式开关
 // 后端API基础URL
@@ -288,7 +289,7 @@ const categories = ref([
 // 轮播图数据
 const carouselItems = ref([
   { 
-    image: 'https://img.zcool.cn/community/01e6b75d8a5a4ca801209e1f8b3b8b.jpg@1280w_1l_2o_100sh.jpg',
+    image:lun,
     title: '新学期二手交易节',
     link: '/activity/new-term'
   },

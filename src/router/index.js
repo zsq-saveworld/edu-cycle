@@ -55,6 +55,15 @@ const routes = [
         path: 'goods/publish',
         name: 'GoodsPublish',
         component: () => import('@/views/goods/Publish.vue')
+      },
+      {
+        path: 'goods/edit/:id',
+        name: 'GoodsEdit',
+        component: () => import('@/views/goods/Edit.vue'),
+        meta: {
+          title: '编辑商品',
+          requiresAuth: true
+        }
       }
     ]
   },

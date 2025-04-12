@@ -5,8 +5,8 @@
       <div class="header-container">
         <div class="header-left">
           <div class="logo">
-            <img src="@/assets/logo.png" alt="校易淘" />
-            <span class="logo-text">校易淘</span>
+            <img src="@/assets/logo.png"/>
+            <img src="@/assets/logofont.png"  />
           </div>
           
           <el-menu
