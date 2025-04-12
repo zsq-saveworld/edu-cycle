@@ -63,4 +63,53 @@ public class GoodsController {
                 "data", goods
         ));
     }
+    // 获取单个商品详情
+    @GetMapping("/{id}")
+    public ResponseEntity<Goods> getGoodsDetail(
+            @PathVariable Integer id,
+            Authentication authentication
+    ) {
+        String username = authentication.getName();
+        Goods goods = goodsService.findByIdAndUsername(id, username);
+        return ResponseEntity.ok(goods);
+    }
+
+    // 更新商品信息
+    @PutMapping("/update")
+    public ResponseEntity<?> updateGoods(
+            Authentication authentication,
+            @RequestPart("goods") GoodsDTO goodsDTO,
+            @RequestPart(value = "images", required = false) List<MultipartFile> images
+    ) {
+        String username = authentication.getName();
+        // 确保DTO中有goodsId
+        if (goodsDTO.getGoodsId() == null) {
+            return ResponseEntity.badRequest().body(Map.of(
+                    "code", 400,
+                    "message", "商品ID不能为空"
+            ));
+        }
+        Goods goods = goodsService.updateGoods(username, goodsDTO, images);
+        return ResponseEntity.ok(Map.of(
+                "code", 200,
+                "message", "商品更新成功",
+                "data", goods
+        ));
+    }
+
+    // 更新商品状态
+    @PutMapping("/status/{id}")
+    public ResponseEntity<?> updateStatus(
+            Authentication authentication,
+            @PathVariable Integer id,
+            @RequestBody Map<String, String> body
+    ) {
+        String username = authentication.getName();
+        String status = body.get("status");
+        goodsService.updateStatus(username, id, status);
+        return ResponseEntity.ok(Map.of(
+                "code", 200,
+                "message", "状态更新成功"
+        ));
+    }
 }

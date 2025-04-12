@@ -2,6 +2,8 @@ package com.educycle.service;
 
 import com.educycle.DTO.GoodsDTO;
 import com.educycle.entity.Goods;
+import org.springframework.web.multipart.MultipartFile;
+
 import java.util.List;
 
 public interface GoodsService {
@@ -15,4 +17,9 @@ public interface GoodsService {
 
     List<Goods> findAllGoods(String category, String keyword, int page, int size);
     Goods publishGoods(String username, GoodsDTO goodsDTO);
+
+    // 接口新增方法
+    Goods findByIdAndUsername(Integer id, String username);
+    Goods updateGoods(String username, GoodsDTO goodsDTO, List<MultipartFile> images);
+    void updateStatus(String username, Integer id, String status);
 }

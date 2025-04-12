@@ -18,10 +18,7 @@ import java.io.IOException;
 import java.nio.file.Files;
 import java.nio.file.Path;
 import java.nio.file.Paths;
-import java.util.Collections;
-import java.util.Date;
-import java.util.List;
-import java.util.UUID;
+import java.util.*;
 import java.util.stream.Collectors;
 
 @Service
@@ -173,5 +170,92 @@ public class GoodsServiceImpl implements GoodsService {
         } catch (IOException e) {
             throw new RuntimeException("图片保存失败", e);
         }
+    }
+
+    @Override
+    public Goods findByIdAndUsername(Integer id, String username) {
+        User user = userService.findByUsername(username);
+        if (user == null) {
+            throw new RuntimeException("用户不存在");
+        }
+
+        Goods goods = goodsMapper.selectById(id);
+        if (goods == null || !goods.getUserId().equals(user.getUserId())) {
+            throw new RuntimeException("商品不存在或无权访问");
+        }
+
+        // 处理图片信息
+        List<String> urls = goodsMapper.findImagesByGoodsId(goods.getGoodsId());
+        goods.setImages(urls);
+        if (urls != null && !urls.isEmpty()) {
+            goods.setMainImage(urls.get(0));
+        }
+
+        return goods;
+    }
+
+    @Override
+    @Transactional
+    public Goods updateGoods(String username, GoodsDTO goodsDTO, List<MultipartFile> images) {
+        User user = userService.findByUsername(username);
+        if (user == null) {
+            throw new RuntimeException("用户不存在");
+        }
+
+        // 验证商品所有权
+        Goods existingGoods = goodsMapper.selectById(goodsDTO.getGoodsId());
+        if (existingGoods == null || !existingGoods.getUserId().equals(user.getUserId())) {
+            throw new RuntimeException("商品不存在或无权修改");
+        }
+
+        // 更新商品信息 - 使用goodsDTO中的goodsId
+        Goods goods = goodsDTO.toEntity();
+        goods.setUserId(user.getUserId()); // 保留原有用户ID
+        goods.setStatus(existingGoods.getStatus()); // 保留原有状态
+        goods.setCreatedAt(existingGoods.getCreatedAt()); // 保留创建时间
+
+        goodsMapper.updateById(goods);
+
+        // 处理新上传的图片
+        if (images != null && !images.isEmpty()) {
+            saveGoodsImages(goods.getGoodsId(), goodsDTO.getCategory(), images);
+        }
+
+        return goods;
+    }
+
+    @Override
+    public void updateStatus(String username, Integer id, String status) {
+        User user = userService.findByUsername(username);
+        if (user == null) {
+            throw new RuntimeException("用户不存在");
+        }
+
+        Goods goods = goodsMapper.selectById(id);
+        if (goods == null || !goods.getUserId().equals(user.getUserId())) {
+            throw new RuntimeException("商品不存在或无权操作");
+        }
+
+        // 验证状态转换是否合法
+        if (!isValidStatusTransition(goods.getStatus(), status)) {
+            throw new RuntimeException("非法的状态转换");
+        }
+
+        // 更新状态
+        goods.setStatus(status);
+        goodsMapper.updateById(goods);
+    }
+
+    // 验证状态转换是否合法
+    private boolean isValidStatusTransition(String currentStatus, String newStatus) {
+        // 定义允许的状态转换
+        Map<String, List<String>> allowedTransitions = Map.of(
+                "ON_SALE", List.of("TRADING", "OFF_SHELF"),
+                "TRADING", List.of("SOLD"),
+                "OFF_SHELF", List.of("ON_SALE")
+        );
+
+        return allowedTransitions.getOrDefault(currentStatus, List.of())
+                .contains(newStatus);
     }
 }

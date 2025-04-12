@@ -9,6 +9,7 @@ import java.util.List;
 
 @Data
 public class GoodsDTO {
+    private Integer goodsId;  // 新增商品ID字段
     private String category;
     private String description;
     private BigDecimal price;
@@ -18,6 +19,7 @@ public class GoodsDTO {
 
     public Goods toEntity() {
         Goods goods = new Goods();
+        goods.setGoodsId(goodsId);  // 设置商品ID
         goods.setCategory(category);
         goods.setDescription(description);
         goods.setPrice(price);
