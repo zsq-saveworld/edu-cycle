@@ -25,7 +25,7 @@
           v-for="item in goodsList" 
           :key="item.goods_id" 
           class="goods-item"
-          @click="handleItemClick(item.goods_id, item.status)"
+          @click="handleItemClick(item.goodsId, item.status)"
         >
           <div class="image-container">
             <img 
