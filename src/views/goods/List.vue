@@ -29,11 +29,11 @@
         >
           <div class="image-container">
             <img 
-                :src="item.mainImage ? `http://localhost:8081/goods${item.mainImage}` : '/default-goods.png'"
-              class="goods-image"
-              @error="handleImageError"
-              @click.stop.prevent
-            />
+    :src="item.mainImage ? `http://localhost:8081/goods${item.mainImage}` : require('@/assets/default.jpg')"
+    class="goods-image"
+    @error="handleImageError"
+    @click.stop.prevent
+/>
             <div class="status-tag">
               <el-tag 
                 :type="statusTypeMap[item.status]"
@@ -126,7 +126,7 @@ const formatTime = (timeStr) => {
 
 // 图片加载失败处理
 const handleImageError = (e) => {
-  e.target.src = '/default-goods.png'
+    e.target.src = require('@/assets/default.jpg');
 }
 
 // 点击商品项处理

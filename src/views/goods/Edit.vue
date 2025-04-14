@@ -235,62 +235,70 @@
   
   // 提交表单
   const submitForm = async () => {
-    try {
-      loading.value = true
-      
-      const formData = new FormData()
-      formData.append('goods', new Blob([JSON.stringify({
-        goodsId: form.goodsId,
-        category: form.category,
-        description: form.description,
-        price: form.price,
-        discountPrice: form.discountPrice,
-        condition: form.condition
-      })], { type: 'application/json' }))
-      
-      // 只上传新添加的文件
-      fileList.value.forEach(file => {
-        if (file.raw) {
-          formData.append('images', file.raw)
-        }
-      })
-      
-      await axios.put('/api/goods/update', formData, {
-        headers: {
-          'Content-Type': 'multipart/form-data'
-        }
-      })
-      
-      ElMessage.success('商品更新成功')
-      router.push('/home/goods/list')
-    } catch (error) {
-      ElMessage.error('商品更新失败: ' + (error.response?.data?.message || error.message))
-    } finally {
-      loading.value = false
-    }
+  try {
+    loading.value = true
+    
+    const formData = new FormData()
+    formData.append('goods', new Blob([JSON.stringify({
+      goodsId: form.goodsId,
+      category: form.category,
+      description: form.description,
+      price: form.price,
+      discountPrice: form.discountPrice,
+      condition: form.condition
+    })], { type: 'application/json' }))
+    
+    // 只上传新添加的文件（有raw属性的）
+    fileList.value.forEach(file => {
+      if (file.raw) {
+        formData.append('images', file.raw)
+      }
+    })
+    
+    await axios.put('/api/goods/update', formData, {
+      headers: {
+        'Content-Type': 'multipart/form-data'
+      }
+    })
+    
+    ElMessage.success('商品更新成功')
+    router.push('/home/goods/list')
+  } catch (error) {
+    ElMessage.error('商品更新失败: ' + (error.response?.data?.message || error.message))
+    console.error('Error details:', error)
+  } finally {
+    loading.value = false
   }
+}
+
   
   // 下架商品
   const handleOffShelf = async () => {
     try {
-      await ElMessageBox.confirm('确定要下架该商品吗？', '提示', {
-        confirmButtonText: '确定',
-        cancelButtonText: '取消',
-        type: 'warning'
-      })
-      
-      await axios.put(`/api/goods/status/${form.goodsId}`, {
-        status: 'OFF_SHELF'
-      })
-      
-      ElMessage.success('商品已下架')
-      router.push('/home/goods/list')
+        await ElMessageBox.confirm('确定要下架该商品吗？', '提示', {
+            confirmButtonText: '确定',
+            cancelButtonText: '取消',
+            type: 'warning'
+        });
+        
+        // 确保发送正确的状态值（原代码正确，此处确认）
+        await axios.put(`/api/goods/status/${form.goodsId}`, {
+            status: 'OFF_SHELF' // 保持正确状态值
+        }, {
+            headers: {
+                'Content-Type': 'application/json'
+            }
+        });
+        
+        ElMessage.success('商品已下架');
+        router.push('/home/goods/list');
     } catch (error) {
-      if (error !== 'cancel') {
-        ElMessage.error('操作失败: ' + (error.response?.data?.message || error.message))
-      }
+    if (error !== 'cancel') {
+      ElMessage.error('操作失败: ' + (error.response?.data?.message || error.message))
+      console.error('Error details:', error)
     }
   }
+}
   
   // 返回列表
   const goBack = () => {
