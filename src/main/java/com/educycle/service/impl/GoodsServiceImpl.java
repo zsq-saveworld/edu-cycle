@@ -8,6 +8,7 @@ import com.educycle.entity.User;
 import com.educycle.mapper.GoodsMapper;
 import com.educycle.service.GoodsService;
 import com.educycle.service.UserService;
+import org.apache.commons.io.FilenameUtils;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
@@ -144,28 +145,20 @@ public class GoodsServiceImpl implements GoodsService {
 
     private void saveGoodsImages(Integer goodsId, String category, List<MultipartFile> images) {
         try {
-            // 创建分类目录（如：src/assets/goods/digital/）
             String categoryDir = baseUploadDir + category.toLowerCase() + "/";
             Path dirPath = Paths.get(categoryDir);
-            if (!Files.exists(dirPath)) {
-                Files.createDirectories(dirPath);
-            }
+            Files.createDirectories(dirPath);
 
-            for (int i = 0; i < images.size(); i++) {
-                MultipartFile file = images.get(i);
-                String originalFilename = file.getOriginalFilename();
-                String fileExtension = originalFilename.substring(originalFilename.lastIndexOf("."));
+            // 删除旧图片
+            goodsMapper.deleteImagesByGoodsId(goodsId);
 
-                // 生成文件名：商品ID-序号.扩展名（如：1-1.jpg）
-                String newFilename = goodsId + "-" + (i + 1) + fileExtension;
-
-                // 保存文件到分类目录
-                Path filePath = dirPath.resolve(newFilename);
+            // 保存新图片
+            for (MultipartFile file : images) {
+                String ext = FilenameUtils.getExtension(file.getOriginalFilename());
+                String filename = UUID.randomUUID() + "." + ext; // 生成随机文件名
+                Path filePath = dirPath.resolve(filename);
                 Files.copy(file.getInputStream(), filePath);
-
-                // 数据库存储路径格式：/digital/1-1.jpg
-                String dbPath = "/" + category.toLowerCase() + "/" + newFilename;
-                goodsMapper.insertGoodsImage(goodsId, dbPath);
+                goodsMapper.insertGoodsImage(goodsId, "/" + category + "/" + filename);
             }
         } catch (IOException e) {
             throw new RuntimeException("图片保存失败", e);
@@ -230,36 +223,21 @@ public class GoodsServiceImpl implements GoodsService {
 
     @Override
     public void updateStatus(String username, Integer id, String status) {
-        User user = userService.findByUsername(username);
-        if (user == null) {
-            throw new RuntimeException("用户不存在");
-        }
-
         Goods goods = goodsMapper.selectById(id);
-        if (goods == null || !goods.getUserId().equals(user.getUserId())) {
-            throw new RuntimeException("商品不存在或无权操作");
-        }
-
-        // 验证状态转换是否合法
         if (!isValidStatusTransition(goods.getStatus(), status)) {
-            throw new RuntimeException("非法的状态转换");
+            throw new RuntimeException("非法状态转换: " + goods.getStatus() + " -> " + status);
         }
-
-        // 更新状态
         goods.setStatus(status);
         goodsMapper.updateById(goods);
     }
 
     // 验证状态转换是否合法
+    // GoodsServiceImpl.java
     private boolean isValidStatusTransition(String currentStatus, String newStatus) {
-        // 定义允许的状态转换
         Map<String, List<String>> allowedTransitions = Map.of(
-                "ON_SALE", List.of("TRADING", "OFF_SHELF"),
-                "TRADING", List.of("SOLD"),
-                "OFF_SHELF", List.of("ON_SALE")
+                "ON_SALE", List.of("TRADING", "SOLD"), // 下架即标记为已售出
+                "TRADING", List.of("SOLD")
         );
-
-        return allowedTransitions.getOrDefault(currentStatus, List.of())
-                .contains(newStatus);
+        return allowedTransitions.getOrDefault(currentStatus, List.of()).contains(newStatus);
     }
 }

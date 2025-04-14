@@ -3,6 +3,7 @@ package com.educycle.controller;
 import com.educycle.DTO.GoodsDTO;
 import com.educycle.entity.Goods;
 import com.educycle.service.GoodsService;
+import com.educycle.utils.SecurityUtils;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.http.ResponseEntity;
 import org.springframework.security.core.Authentication;
@@ -100,16 +101,12 @@ public class GoodsController {
     // 更新商品状态
     @PutMapping("/status/{id}")
     public ResponseEntity<?> updateStatus(
-            Authentication authentication,
             @PathVariable Integer id,
             @RequestBody Map<String, String> body
     ) {
-        String username = authentication.getName();
         String status = body.get("status");
-        goodsService.updateStatus(username, id, status);
-        return ResponseEntity.ok(Map.of(
-                "code", 200,
-                "message", "状态更新成功"
-        ));
+        // 确保只允许 ON_SALE -> SOLD 或 TRADING -> SOLD
+        goodsService.updateStatus(SecurityUtils.getCurrentUsername(), id, status);
+        return ResponseEntity.ok(Map.of("code", 200, "message", "操作成功"));
     }
 }
