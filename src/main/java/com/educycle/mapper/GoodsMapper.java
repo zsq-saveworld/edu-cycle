@@ -2,10 +2,7 @@ package com.educycle.mapper;
 
 import com.baomidou.mybatisplus.core.mapper.BaseMapper;
 import com.educycle.entity.Goods;
-import org.apache.ibatis.annotations.Insert;
-import org.apache.ibatis.annotations.Mapper;
-import org.apache.ibatis.annotations.Param;
-import org.apache.ibatis.annotations.Select;
+import org.apache.ibatis.annotations.*;
 
 import java.util.List;
 
@@ -16,4 +13,9 @@ public interface GoodsMapper extends BaseMapper<Goods> {
 
     @Insert("INSERT INTO goods_image(goods_id, image_url) VALUES(#{goodsId}, #{imageUrl})")
     int insertGoodsImage(@Param("goodsId") Integer goodsId, @Param("imageUrl") String imageUrl);
+
+    @Delete("DELETE FROM goods_image WHERE goods_id = #{goodsId}")
+    int deleteImagesByGoodsId(@Param("goodsId") Integer goodsId);
+
+
 }

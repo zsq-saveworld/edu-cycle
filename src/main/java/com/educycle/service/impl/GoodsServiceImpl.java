@@ -208,16 +208,20 @@ public class GoodsServiceImpl implements GoodsService {
             throw new RuntimeException("商品不存在或无权修改");
         }
 
-        // 更新商品信息 - 使用goodsDTO中的goodsId
+        // 更新商品信息
         Goods goods = goodsDTO.toEntity();
-        goods.setUserId(user.getUserId()); // 保留原有用户ID
-        goods.setStatus(existingGoods.getStatus()); // 保留原有状态
-        goods.setCreatedAt(existingGoods.getCreatedAt()); // 保留创建时间
+        goods.setUserId(user.getUserId());
+        goods.setStatus(existingGoods.getStatus());
+        goods.setCreatedAt(existingGoods.getCreatedAt());
+        goods.setViewCount(existingGoods.getViewCount());
 
         goodsMapper.updateById(goods);
 
         // 处理新上传的图片
         if (images != null && !images.isEmpty()) {
+            // 先删除旧图片
+            goodsMapper.deleteImagesByGoodsId(goods.getGoodsId());
+            // 保存新图片
             saveGoodsImages(goods.getGoodsId(), goodsDTO.getCategory(), images);
         }
 
