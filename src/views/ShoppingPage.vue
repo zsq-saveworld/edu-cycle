@@ -167,6 +167,7 @@
         v-for="item in recommendedGoods" 
         :key="item.goodsId" 
         class="goods-item"
+          @click="goToDetail(item.goodsId)"
       >
         <div class="image-container">
           <!-- 修正图片路径处理方式 -->
@@ -218,6 +219,7 @@ import axios from '@/utils/axios'
 import { ElMessage } from 'element-plus'
 // 导入dayjs用于时间格式化
 import dayjs from 'dayjs'
+
 
 // 商品分类图标导入
 import user from '@/assets/user.png'
@@ -586,6 +588,10 @@ onMounted(() => {
   fetchUserInfo()
   fetchRandomGoods()
 })
+
+const goToDetail = (goodsId) => {
+  router.push(`/detail/${goodsId}`)
+}
 </script>
 
 <style scoped src="@/css/shopping.css"></style>
