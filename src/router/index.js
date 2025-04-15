@@ -72,8 +72,8 @@ const routes = [
   {
     path: '/detail/:id',
     name: 'GoodsDetail',
-    component: () => import('@/views/goods/Detail.vue'),
-    meta: { requiresAuth: true }
+    component: () => import('@/views/goods/GoodsDetail.vue'),
+    meta: { requiresAuth: false }
   },
   {
     path: '/shopping',
