@@ -4,9 +4,6 @@
       <template #header>
         <div class="card-header">
           <span>编辑商品</span>
-          <el-tag :type="getStatusTagType(form.status)" class="status-tag">
-            {{ statusTextMap[form.status] }}
-          </el-tag>
         </div>
       </template>
 
@@ -149,15 +146,7 @@ const statusTextMap = {
   SOLD: '已下架'
 }
 
-// 状态标签类型
-const getStatusTagType = (status) => {
-  switch(status) {
-    case 'ON_SALE': return 'success'
-    case 'TRADING': return 'warning'
-    case 'SOLD': return 'info'
-    default: return 'info'
-  }
-}
+
 
 // 表单数据
 const form = reactive({
@@ -336,9 +325,6 @@ onMounted(() => {
   font-weight: bold;
 }
 
-.status-tag {
-  margin-left: 10px;
-}
 
 .price-unit {
   margin-left: 10px;
