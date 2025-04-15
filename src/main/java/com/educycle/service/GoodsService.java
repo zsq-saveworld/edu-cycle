@@ -22,4 +22,6 @@ public interface GoodsService {
     Goods findByIdAndUsername(Integer id, String username);
     Goods updateGoods(String username, GoodsDTO goodsDTO, List<MultipartFile> images);
     void updateStatus(String username, Integer id, String status);
+
+    void deleteGoods(String username, Integer id);
 }

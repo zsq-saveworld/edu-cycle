@@ -236,8 +236,29 @@ public class GoodsServiceImpl implements GoodsService {
     private boolean isValidStatusTransition(String currentStatus, String newStatus) {
         Map<String, List<String>> allowedTransitions = Map.of(
                 "ON_SALE", List.of("TRADING", "SOLD"), // 下架即标记为已售出
-                "TRADING", List.of("SOLD")
+                "TRADING", List.of("SOLD"),// 交易中状态只能转为已售出状态
+                "SOLD", List.of("ON_SALE")
         );
         return allowedTransitions.getOrDefault(currentStatus, List.of()).contains(newStatus);
+    }
+
+
+    @Override
+    @Transactional
+    public void deleteGoods(String username, Integer id) {
+        User user = userService.findByUsername(username);
+        if (user == null) {
+            throw new RuntimeException("用户不存在");
+        }
+
+        Goods goods = goodsMapper.selectById(id);
+        if (goods == null || !goods.getUserId().equals(user.getUserId())) {
+            throw new RuntimeException("商品不存在或无权删除");
+        }
+
+        // 先删除图片记录
+        goodsMapper.deleteImagesByGoodsId(id);
+        // 再删除商品
+        goodsMapper.deleteById(id);
     }
 }

@@ -109,4 +109,17 @@ public class GoodsController {
         goodsService.updateStatus(SecurityUtils.getCurrentUsername(), id, status);
         return ResponseEntity.ok(Map.of("code", 200, "message", "操作成功"));
     }
+
+    @DeleteMapping("/{id}")
+    public ResponseEntity<?> deleteGoods(
+            @PathVariable Integer id,
+            Authentication authentication
+    ) {
+        String username = authentication.getName();
+        goodsService.deleteGoods(username, id);
+        return ResponseEntity.ok(Map.of(
+                "code", 200,
+                "message", "商品删除成功"
+        ));
+    }
 }
