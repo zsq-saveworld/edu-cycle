@@ -24,4 +24,8 @@ public interface GoodsService {
     void updateStatus(String username, Integer id, String status);
 
     void deleteGoods(String username, Integer id);
+
+    Goods findById(Integer id);
+
+    void incrementViewCount(Integer id);
 }

@@ -261,4 +261,27 @@ public class GoodsServiceImpl implements GoodsService {
         // 再删除商品
         goodsMapper.deleteById(id);
     }
+
+    @Override
+    public Goods findById(Integer id) {
+        Goods goods = goodsMapper.selectById(id);
+        if (goods == null) {
+            throw new RuntimeException("商品不存在");
+        }
+
+        // 处理图片信息
+        List<String> urls = goodsMapper.findImagesByGoodsId(goods.getGoodsId());
+        goods.setImages(urls);
+        if (urls != null && !urls.isEmpty()) {
+            goods.setMainImage(urls.get(0));
+        }
+
+        return goods;
+    }
+
+    @Override
+    public void incrementViewCount(Integer id) {
+        return;
+    }
+
 }

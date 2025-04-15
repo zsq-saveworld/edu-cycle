@@ -67,11 +67,10 @@ public class GoodsController {
     // 获取单个商品详情
     @GetMapping("/{id}")
     public ResponseEntity<Goods> getGoodsDetail(
-            @PathVariable Integer id,
-            Authentication authentication
+            @PathVariable Integer id
     ) {
-        String username = authentication.getName();
-        Goods goods = goodsService.findByIdAndUsername(id, username);
+
+        Goods goods = goodsService.findById(id);
         return ResponseEntity.ok(goods);
     }
 
@@ -121,5 +120,11 @@ public class GoodsController {
                 "code", 200,
                 "message", "商品删除成功"
         ));
+    }
+
+    @PutMapping("/viewCount/{id}")
+    public ResponseEntity<?> updateViewCount(@PathVariable Integer id) {
+        goodsService.incrementViewCount(id);
+        return ResponseEntity.ok().build();
     }
 }

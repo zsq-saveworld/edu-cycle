@@ -79,4 +79,11 @@ public class UserServiceImpl implements UserService {
     public void updateAvatar(User user) {
         userMapper.updateById(user);
     }
+
+    @Override
+    public User findByUserId(Integer userId) {
+        return userMapper.selectById(userId);
+    }
+
+
 }

@@ -16,4 +16,6 @@ public interface UserService {
      */
 
     void updateAvatar(User user);
+
+    User findByUserId(Integer userId);
 }
