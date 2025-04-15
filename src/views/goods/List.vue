@@ -66,6 +66,23 @@
       />
     </el-card>
   </div>
+
+  <!-- 新增弹窗组件 -->
+  <el-dialog
+    v-model="dialogVisible"
+    title="商品操作"
+    width="30%"
+  >
+    <span>当前商品已下架，是否重新上架或删除？</span>
+    <template #footer>
+      <span class="dialog-footer">
+        <el-button @click="dialogVisible = false">取消</el-button>
+        <el-button type="danger" @click="handleDelete">删除</el-button>
+        <el-button type="primary" @click="handleRelist">重新上架</el-button>
+      </span>
+    </template>
+  </el-dialog>
+
 </template>
 
 <script setup>
@@ -74,7 +91,8 @@ import { useRouter } from 'vue-router'
 import axios from '@/utils/axios'
 import { ElMessage } from 'element-plus'
 import dayjs from 'dayjs'
-
+const dialogVisible = ref(false)
+const currentGoodsId = ref(null)
 const router = useRouter()
 
 // 商品状态映射
@@ -131,14 +149,44 @@ const handleImageError = (e) => {
 
 // 点击商品项处理
 const handleItemClick = (goodsId, status) => {
-  console.log('正在跳转到编辑页面，商品ID:', goodsId)
-  if (status !== 'ON_SALE') {
-    ElMessage.warning('只有出售中的商品可以编辑')
-    return
+  if (status === 'SOLD') {
+    currentGoodsId.value = goodsId
+    dialogVisible.value = true
+  } else if (status === 'ON_SALE') {
+    console.log('正在跳转到编辑页面，商品ID:', goodsId)
+    router.push(`/home/goods/edit/${goodsId}`)
+      .then(() => console.log('跳转成功'))
+      .catch(err => console.error('路由跳转失败:', err))
+  } else {
+    ElMessage.warning('当前商品状态不可编辑')
   }
-  router.push(`/home/goods/edit/${goodsId}`)
-    .then(() => console.log('跳转成功'))
-    .catch(err => console.error('路由跳转失败:', err))
+}
+const handleRelist = async () => {
+  try {
+    await axios.put(`/api/goods/status/${currentGoodsId.value}`, {
+      status: 'ON_SALE'
+    })
+    ElMessage.success('商品已重新上架')
+    fetchGoodsList()
+  } catch (error) {
+    ElMessage.error('操作失败')
+    console.error(error)
+  } finally {
+    dialogVisible.value = false
+  }
+}
+
+const handleDelete = async () => {
+  try {
+    await axios.delete(`/api/goods/${currentGoodsId.value}`)
+    ElMessage.success('商品已删除')
+    fetchGoodsList()
+  } catch (error) {
+    ElMessage.error('删除失败')
+    console.error(error)
+  } finally {
+    dialogVisible.value = false
+  }
 }
 
 onMounted(() => {
