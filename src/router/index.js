@@ -23,15 +23,6 @@ const routes = [
     component: () => import('@/views/HomePage.vue'),
     meta: { requiresAuth: true },
     children: [
-      // {
-      //   path: 'workbench',
-      //   name: 'Workbench',
-      //   component: () => import('@/views/workbench/Index.vue'),
-      //   meta: { 
-      //     title: '工作台',
-      //     icon: 'Monitor'
-      //   }
-      // },
       {
         path: 'profile',
         name: 'Profile',
@@ -64,8 +55,25 @@ const routes = [
           title: '编辑商品',
           requiresAuth: true
         }
+      },
+      // 新增订单路由
+      {
+        path: 'orders',
+        name: 'OrderList',
+        component: () => import('@/views/goods/OrderList.vue'),
+        meta: { 
+          title: '订单管理',
+          requiresAuth: true 
+        }
       }
     ]
+  },
+  // 商品详情页（独立路由）
+  {
+    path: '/detail/:id',
+    name: 'GoodsDetail',
+    component: () => import('@/views/goods/Detail.vue'),
+    meta: { requiresAuth: true }
   },
   {
     path: '/shopping',
@@ -85,7 +93,7 @@ const router = createRouter({
   routes
 })
 
-// 增强路由守卫
+// 路由守卫
 router.beforeEach((to, from, next) => {
   const isAuthenticated = localStorage.getItem('token')
   const requiresAuth = to.matched.some(record => record.meta.requiresAuth)

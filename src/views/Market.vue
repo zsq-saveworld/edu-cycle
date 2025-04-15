@@ -281,7 +281,6 @@ const handleSearch = () => {
 }
 
 const goToDetail = (goodsId) => {
-  if (!goodsId) return
   router.push(`/detail/${goodsId}`)
 }
 

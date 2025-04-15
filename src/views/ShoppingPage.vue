@@ -227,6 +227,8 @@ import menu from '@/assets/Menu Square.png'
 import photo from '@/assets/photo.png'
 import cloth from '@/assets/cloth.png'
 import lun from '@/assets/lun.png'
+import lun2 from '@/assets/lun2.png'
+import lun3 from '@/assets/lun3.png'
 import('@/css/shopping.css')
 const debug = ref(true); // 调试模式开关
 // 后端API基础URL
@@ -289,19 +291,13 @@ const categories = ref([
 // 轮播图数据
 const carouselItems = ref([
   { 
-    image:lun,
-    title: '新学期二手交易节',
-    link: '/activity/new-term'
+    image:lun
   },
   { 
-    image: 'https://img.zcool.cn/community/01a5e75d8a5a4ca8012187f4b2f5f7.jpg@1280w_1l_2o_100sh.jpg',
-    title: '毕业季闲置物品大甩卖',
-    link: '/activity/graduation'
+    image: lun2
   },
   { 
-    image: 'https://img.zcool.cn/community/01a5e75d8a5a4ca8012187f4b2f5f7.jpg@1280w_1l_2o_100sh.jpg',
-    title: '校园二手交易平台',
-    link: '/about'
+    image: lun3
   }
 ])
 
