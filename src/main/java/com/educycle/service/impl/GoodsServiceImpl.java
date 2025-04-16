@@ -236,7 +236,7 @@ public class GoodsServiceImpl implements GoodsService {
     private boolean isValidStatusTransition(String currentStatus, String newStatus) {
         Map<String, List<String>> allowedTransitions = Map.of(
                 "ON_SALE", List.of("TRADING", "SOLD"), // 下架即标记为已售出
-                "TRADING", List.of("SOLD"),// 交易中状态只能转为已售出状态
+                "TRADING", List.of("SOLD", "ON_SALE"),
                 "SOLD", List.of("ON_SALE")
         );
         return allowedTransitions.getOrDefault(currentStatus, List.of()).contains(newStatus);

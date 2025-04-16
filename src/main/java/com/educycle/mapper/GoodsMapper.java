@@ -18,4 +18,9 @@ public interface GoodsMapper extends BaseMapper<Goods> {
     int deleteImagesByGoodsId(@Param("goodsId") Integer goodsId);
 
 
+    int updateStatus(
+            @Param("userId") String userId,
+            @Param("goodsId") Integer goodsId,
+            @Param("newStatus") String newStatus
+    );
 }

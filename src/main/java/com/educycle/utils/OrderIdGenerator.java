@@ -2,12 +2,15 @@ package com.educycle.utils;
 
 import java.time.LocalDateTime;
 import java.time.format.DateTimeFormatter;
+import java.util.concurrent.atomic.AtomicInteger;
 
 public class OrderIdGenerator {
-    private static int sequence = 0;
+    private static final AtomicInteger sequence = new AtomicInteger(0);
+    private static final DateTimeFormatter formatter = DateTimeFormatter.ofPattern("yyyyMMddHHmmss");
 
     public static String generate() {
-        String date = LocalDateTime.now().format(DateTimeFormatter.ofPattern("yyyyMMddHHmmss"));
-        return "ORD" + date + String.format("%04d", sequence++ % 10000);
+        String timestamp = LocalDateTime.now().format(formatter);
+        int seq = sequence.incrementAndGet() % 10000;
+        return "ORD" + timestamp + String.format("%04d", seq);
     }
 }
