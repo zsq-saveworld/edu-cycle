@@ -108,7 +108,11 @@ const open = (goodsId, price) => {
 
 const submit = async () => {
   try {
-    submitting.value = true;
+    if (!await formRef.value?.validate()) {
+      return
+    }
+    
+    submitting.value = true
     
     const response = await axios.post('/api/orders', {
       goodsId: form.value.goodsId,
@@ -116,39 +120,40 @@ const submit = async () => {
       dorm: form.value.dorm,
       remark: form.value.remark,
       amount: goodsPrice.value
-    });
-
-    // 处理成功响应
-    ElMessage.success('订单创建成功');
-    visible.value = false;
-    emit('success');
-    
-  } catch (error) {
-    // 结构化错误处理
-    let errorMessage = '订单创建失败';
-    
-    if (error.response) {
-      // 处理HTTP错误状态码
-      const { status, data } = error.response;
-      
-      if (status === 400 || status === 500) {
-        errorMessage = data?.message || errorMessage;
-      } else if (status === 401) {
-        errorMessage = '请先登录';
-      } else if (status === 403) {
-        errorMessage = '权限不足';
+    }, {
+      timeout: 10000, // 增加超时设置
+      validateStatus: function (status) {
+        return status < 500 // 处理400系列错误
       }
-    } else if (error.request) {
-      errorMessage = '网络连接异常，请检查网络';
+    })
+    
+    if (response.status === 200) {
+      ElMessage.success('下单成功')
+      visible.value = false
+      emit('success')
+    } else {
+      throw new Error(response.data.message || '下单失败')
+    }
+  } catch (error) {
+    console.error('完整错误信息:', {
+      message: error.message,
+      response: error.response?.data,
+      stack: error.stack
+    })
+    
+    let errorMessage = '下单失败，请稍后重试'
+    if (error.response?.data?.message) {
+      errorMessage = error.response.data.message
+    } else if (error.message.includes('Network Error')) {
+      errorMessage = '网络连接异常，请检查网络'
+    } else if (error.message.includes('timeout')) {
+      errorMessage = '请求超时，请稍后重试'
     }
     
-    ElMessage.error(errorMessage);
+    ElMessage.error(errorMessage)
   } finally {
-    submitting.value = false;
+    submitting.value = false
   }
-}
-const formatTime = (time) => {
-  return time && time !== 'N/A' ? dayjs(time).format('YYYY-MM-DD HH:mm') : '未知时间';
 }
 
 defineExpose({ open })
