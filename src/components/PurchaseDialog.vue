@@ -108,29 +108,31 @@ const open = (goodsId, price) => {
 
 const submit = async () => {
   try {
-    submitting.value = true; // 开启加载状态
-    
-    const response = await axios.post('/api/orders', {
+    submitting.value = true;
+    const { data } = await axios.post('/api/orders', {
+      ...form.value,
       goodsId: form.value.goodsId,
-      phone: form.value.phone,
-      dorm: form.value.dorm,
-      remark: form.value.remark
+      amount: goodsPrice.value
     });
-
-    // 明确检查成功状态码
-    if (response.status === 200 || response.data.code === 'SUCCESS') {
-      ElMessage.success(response.data.message || '下单成功');
-      emit('success'); // 通知父组件刷新数据
-      visible.value = false; // 关闭弹窗
+    
+    if (data.code === 200) {
+      ElMessage.success('订单创建成功');
+      emit('success');
+      visible.value = false;
     } else {
-      throw new Error(response.data.message || '下单失败');
+      ElMessage.warning(data.message);
     }
   } catch (error) {
-    ElMessage.error(error.response?.data?.message || error.message);
+    let message = error.response?.data?.message || error.message;
+    if (message.includes('商品当前不可购买')) {
+      message = '该商品已被他人购买，请刷新页面';
+    }
+    ElMessage.error(message);
   } finally {
-    submitting.value = false; // 无论成功失败都关闭加载状态
+    submitting.value = false;
   }
 }
+
 
 defineExpose({ open })
 </script>
