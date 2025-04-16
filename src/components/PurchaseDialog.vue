@@ -109,30 +109,47 @@ const open = (goodsId, price) => {
 const submit = async () => {
   try {
     submitting.value = true;
-    const { data } = await axios.post('/api/orders', {
-      ...form.value,
+    
+    const response = await axios.post('/api/orders', {
       goodsId: form.value.goodsId,
+      phone: form.value.phone,
+      dorm: form.value.dorm,
+      remark: form.value.remark,
       amount: goodsPrice.value
     });
+
+    // 处理成功响应
+    ElMessage.success('订单创建成功');
+    visible.value = false;
+    emit('success');
     
-    if (data.code === 200) {
-      ElMessage.success('订单创建成功');
-      emit('success');
-      visible.value = false;
-    } else {
-      ElMessage.warning(data.message);
-    }
   } catch (error) {
-    let message = error.response?.data?.message || error.message;
-    if (message.includes('商品当前不可购买')) {
-      message = '该商品已被他人购买，请刷新页面';
+    // 结构化错误处理
+    let errorMessage = '订单创建失败';
+    
+    if (error.response) {
+      // 处理HTTP错误状态码
+      const { status, data } = error.response;
+      
+      if (status === 400 || status === 500) {
+        errorMessage = data?.message || errorMessage;
+      } else if (status === 401) {
+        errorMessage = '请先登录';
+      } else if (status === 403) {
+        errorMessage = '权限不足';
+      }
+    } else if (error.request) {
+      errorMessage = '网络连接异常，请检查网络';
     }
-    ElMessage.error(message);
+    
+    ElMessage.error(errorMessage);
   } finally {
     submitting.value = false;
   }
 }
-
+const formatTime = (time) => {
+  return time && time !== 'N/A' ? dayjs(time).format('YYYY-MM-DD HH:mm') : '未知时间';
+}
 
 defineExpose({ open })
 </script>
