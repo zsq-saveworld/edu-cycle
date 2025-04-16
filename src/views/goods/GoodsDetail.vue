@@ -34,7 +34,7 @@
             <el-image :src="defaultGoodsImage" class="default-image" />
           </div>
         </div>
-
+        <PurchaseDialog ref="purchaseDialogRef" @success="onPurchaseSuccess" />
         <!-- 商品信息区 -->
         <div class="info-section">
           <!-- 商品标题 -->
@@ -146,6 +146,8 @@ import {
   Clock,
   ShoppingCart
 } from '@element-plus/icons-vue'
+import PurchaseDialog from '@/components/PurchaseDialog.vue'
+const purchaseDialogRef = ref()
 
 const route = useRoute()
 const router = useRouter()
@@ -257,9 +259,11 @@ const fetchSellerInfo = async () => {
 }
 
 const handlePurchase = () => {
-  ElMessage.info('购买功能正在开发中')
+  purchaseDialogRef.value.open(goods.value.goodsId)
 }
-
+const onPurchaseSuccess = async () => {
+  await fetchGoodsDetail()
+}
 onMounted(() => {
   fetchGoodsDetail()
 })
