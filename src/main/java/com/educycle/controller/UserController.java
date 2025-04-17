@@ -47,6 +47,7 @@ public class UserController {
 
         // 构建用户信息响应数据
         Map<String, Object> data = new HashMap<>();
+        data.put("userId", user.getUserId());
         data.put("username", user.getUsername());
         data.put("nickname", user.getNickname() != null ? user.getNickname() : user.getUsername());
         data.put("gender", user.getGender() != null ? user.getGender() : 0);
