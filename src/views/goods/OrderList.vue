@@ -40,6 +40,9 @@
                   <div class="goods-meta">
                     <span>分类: {{ getCategoryText(order.goods?.category) }}</span>
                     <span>成色: {{ order.goods?.condition || '未知' }}</span>
+                    <!-- 新增买家昵称显示 -->
+                    <span v-if="!isSeller(order)">买家: {{ order.buyer?.nickname || '未知买家' }}</span>
+                    <span v-if="isSeller(order)">卖家: {{ order.seller?.nickname || '未知卖家' }}</span>
                   </div>
                 </div>
               </div>
@@ -63,7 +66,7 @@
                 v-if="canComplete(order)"
                 type="success" 
                 size="small"
-                @click="handleComplete(order.orderId)"
+                @click="confirmComplete(order)"
               >
                 交易完成
               </el-button>
@@ -78,7 +81,7 @@
 <script setup>
 import { ref, computed, onMounted } from 'vue'
 import axios from '@/utils/axios'
-import { ElMessage } from 'element-plus'
+import { ElMessage, ElMessageBox } from 'element-plus'
 import dayjs from 'dayjs'
 import {
   User,
@@ -94,6 +97,7 @@ const BASE_URL = 'http://localhost:8081/goods'
 const orderList = ref([])
 const loading = ref(true)
 const activeTab = ref('all')
+const currentUserId = ref(null)
 
 // 分类映射
 const categoryMap = {
@@ -106,19 +110,40 @@ const categoryMap = {
 
 // 计算属性
 const filteredOrders = computed(() => {
-  if (!orderList.value || !Array.isArray(orderList.value)) return []
+  if (!orderList.value.length || !currentUserId.value) return []
   
-  const orders = [...orderList.value]
-  
-  if (activeTab.value === 'all') return orders
-  if (activeTab.value === 'buy') return orders.filter(o => !isSeller(o))
-  return orders.filter(o => isSeller(o))
+  return orderList.value.filter(order => {
+    const isBuyer = order.buyerId === currentUserId.value || 
+                   (order.buyer && order.buyer.userId === currentUserId.value)
+    const isSeller = (order.seller && order.seller.userId === currentUserId.value) || 
+                    (order.goods && order.goods.userId === currentUserId.value)
+    
+    if (activeTab.value === 'all') return true
+    if (activeTab.value === 'buy') return isBuyer
+    return isSeller
+  })
 })
+
+// 新增：确认完成订单
+const confirmComplete = (order) => {
+  ElMessageBox.confirm(
+    `确定要完成订单 ${order.orderId} 吗？`,
+    '确认操作',
+    {
+      confirmButtonText: '确定',
+      cancelButtonText: '取消',
+      type: 'warning',
+    }
+  ).then(() => {
+    handleComplete(order.orderId)
+  }).catch(() => {
+    ElMessage.info('已取消操作')
+  })
+}
 
 // 方法定义
 const getGoodsImage = (goods) => {
-  if (!goods?.mainImage) return `${BASE_URL}/default-goods.png`
-  return `${BASE_URL}${goods.mainImage}`
+  return goods?.mainImage ? `${BASE_URL}${goods.mainImage}` : `${BASE_URL}/default-goods.png`
 }
 
 const formatPrice = (price) => {
@@ -126,11 +151,7 @@ const formatPrice = (price) => {
 }
 
 const formatTime = (time) => {
-  try {
-    return time ? dayjs(time).format('YYYY-MM-DD HH:mm') : '未知时间'
-  } catch (e) {
-    return '未知时间'
-  }
+  return time ? dayjs(time).format('YYYY-MM-DD HH:mm') : '未知时间'
 }
 
 const getStatusText = (status) => {
@@ -158,69 +179,57 @@ const getCategoryText = (category) => {
 }
 
 const isSeller = (order) => {
-  try {
-    const user = JSON.parse(localStorage.getItem('user'))
-    return order?.goods?.userId === user?.userId
-  } catch (e) {
-    return false
-  }
+  return (order.seller && order.seller.userId === currentUserId.value) || 
+         (order.goods && order.goods.userId === currentUserId.value)
 }
 
 const getContactName = (order) => {
-  try {
-    if (isSeller(order)) {
-      return order.buyer?.nickname || order.buyer?.username || '未知买家'
-    }
-    return order.seller?.nickname || order.seller?.username || '未知卖家'
-  } catch (e) {
-    return '未知用户'
+  if (isSeller(order)) {
+    return order.buyer?.nickname || order.buyer?.username || '未知买家'
   }
+  return order.seller?.nickname || order.seller?.username || '未知卖家'
 }
 
 const canComplete = (order) => {
+  return order.buyerId === currentUserId.value && order.status === 'UNPAID'
+}
+
+const fetchUserInfo = async () => {
   try {
-    const user = JSON.parse(localStorage.getItem('user'))
-    return order?.buyerId === user?.userId && order?.status === 'UNPAID'
-  } catch (e) {
-    return false
+    const res = await axios.get('/api/user/info')
+    const userData = res.data?.data || res.data || res
+    currentUserId.value = userData.userId
+    
+    if (!currentUserId.value) {
+      throw new Error('未能获取有效用户ID')
+    }
+    
+    return currentUserId.value
+  } catch (error) {
+    ElMessage.error('获取用户信息失败')
+    throw error
   }
 }
 
 const fetchOrders = async () => {
   try {
     loading.value = true
+    if (!currentUserId.value) await fetchUserInfo()
+    
     const response = await axios.get('/api/orders/my')
-    console.log('完整API响应:', response)
+    const responseData = response.data?.data || response.data || response
     
-    // 处理不同API响应结构
-    let rawOrders = []
-    if (Array.isArray(response.data)) {
-      rawOrders = response.data
-    } else if (Array.isArray(response)) {
-      rawOrders = response
-    } else {
-      console.warn('API返回了非数组数据:', response)
-    }
+    orderList.value = Array.isArray(responseData) 
+      ? responseData.map(order => ({
+          ...order,
+          goods: order.goods || {},
+          seller: order.seller || {},
+          buyer: order.buyer || {},
+          status: order.status || 'UNPAID'
+        }))
+      : []
     
-    // 处理订单数据
-    orderList.value = rawOrders.map(order => {
-      // 确保嵌套对象存在
-      const processedOrder = {
-        ...order,
-        goods: order.goods || {},
-        seller: order.seller || {},
-        buyer: order.buyer || {},
-        status: order.status || 'UNPAID'
-      }
-      
-      // 调试单个订单处理
-      console.log('处理订单:', order.orderId, processedOrder)
-      return processedOrder
-    })
-    
-    console.log('最终订单数据:', orderList.value)
   } catch (error) {
-    console.error('获取订单失败:', error)
     ElMessage.error('获取订单失败: ' + (error.response?.data?.message || error.message))
     orderList.value = []
   } finally {
@@ -234,13 +243,17 @@ const handleComplete = async (orderId) => {
     ElMessage.success('订单已完成')
     await fetchOrders()
   } catch (error) {
-    console.error('完成订单失败:', error)
     ElMessage.error(error.response?.data?.message || '操作失败')
   }
 }
 
-onMounted(() => {
-  fetchOrders()
+onMounted(async () => {
+  try {
+    await fetchUserInfo()
+    await fetchOrders()
+  } catch {
+    loading.value = false
+  }
 })
 </script>
 
