@@ -15,4 +15,7 @@ public interface OrderMapper extends BaseMapper<Order> {
             "WHERE o.buyer_id = #{userId} OR g.user_id = #{userId} " +
             "ORDER BY o.created_at DESC")
     List<Order> selectOrdersByUserId(@Param("userId") Integer userId);
+
+    @Select("SELECT * FROM orders WHERE order_id = #{orderId}")
+    Order selectByOrderId(@Param("orderId") String orderId);
 }

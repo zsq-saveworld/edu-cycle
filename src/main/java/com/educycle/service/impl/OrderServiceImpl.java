@@ -78,9 +78,25 @@ public class OrderServiceImpl implements OrderService {
         List<Order> orders = orderMapper.selectOrdersByUserId(user.getUserId());
 
         orders.forEach(order -> {
-            order.setGoods(goodsMapper.selectById(order.getGoodsId()));
-            order.setSeller(userMapper.selectById(order.getGoods().getUserId()));
-            order.setBuyer(userMapper.selectById(order.getBuyerId()));
+            // 获取商品信息
+            Goods goods = goodsMapper.selectById(order.getGoodsId());
+            // 查询商品图片
+            List<String> images = goodsMapper.findImagesByGoodsId(goods.getGoodsId());
+            goods.setImages(images);
+            if (!images.isEmpty()) {
+                goods.setMainImage(images.get(0));
+            } else {
+                goods.setMainImage("/default-goods.png");
+            }
+            order.setGoods(goods);
+
+            // 获取卖家信息
+            User seller = userMapper.selectById(order.getGoods().getUserId());
+            order.setSeller(seller);
+
+            // 获取买家信息
+            User buyer = userMapper.selectById(order.getBuyerId());
+            order.setBuyer(buyer);
         });
 
         return orders;
@@ -90,20 +106,23 @@ public class OrderServiceImpl implements OrderService {
     @Transactional
     public void completeOrder(String username, String orderId) {
         Order order = orderMapper.selectById(orderId);
-        User user = userService.findByUsername(username);
-
-        if (!order.getBuyerId().equals(user.getUserId())) {
-            throw new RuntimeException("无权操作此订单");
+        if (order == null) {
+            throw new RuntimeException("订单不存在");
         }
 
+        User user = userService.findByUsername(username);
+        if (!order.getBuyerId().equals(user.getUserId())) {
+            throw new RuntimeException("只有买家才能完成订单");
+        }
+
+        // 更新订单状态
         order.setStatus("COMPLETED");
         orderMapper.updateById(order);
 
         // 更新商品状态为已售出
-        goodsService.updateStatus(
-                order.getGoods().getUserId().toString(),
-                order.getGoodsId(),
-                "SOLD"
-        );
+        Goods goods = goodsMapper.selectById(order.getGoodsId());
+        goods.setStatus("SOLD");
+        goodsMapper.updateById(goods);
     }
+
 }
