@@ -8,7 +8,20 @@
 
     <el-card class="order-card">
       <template v-if="loading">
-        <el-skeleton :rows="5" animated />
+        <div v-for="i in 3" :key="i" class="skeleton-item">
+          <el-skeleton :rows="0" animated>
+            <template #template>
+              <el-skeleton-item variant="image" style="width: 120px; height: 120px" />
+              <div style="padding: 14px">
+                <el-skeleton-item variant="h3" style="width: 50%" />
+                <div style="display: flex; gap: 16px; margin-top: 16px">
+                  <el-skeleton-item variant="text" style="width: 30%" />
+                  <el-skeleton-item variant="text" style="width: 30%" />
+                </div>
+              </div>
+            </template>
+          </el-skeleton>
+        </div>
       </template>
       <template v-else>
         <el-empty v-if="filteredOrders.length === 0" description="暂无订单数据" />
@@ -24,23 +37,30 @@
 
             <div class="order-content">
               <div class="goods-info">
-                <el-image 
-                  :src="getGoodsImage(order.goods)" 
-                  fit="cover" 
-                  class="goods-image"
-                >
-                  <template #error>
-                    <div class="image-error">
-                      <el-icon><Picture /></el-icon>
-                    </div>
-                  </template>
-                </el-image>
+                <div class="image-container">
+                  <el-image 
+                    :src="getGoodsImage(order.goods)" 
+                    fit="cover" 
+                    class="goods-image"
+                    :preview-src-list="[getGoodsImage(order.goods)]"
+                  >
+                    <template #error>
+                      <div class="image-error">
+                        <el-icon><Picture /></el-icon>
+                      </div>
+                    </template>
+                    <template #placeholder>
+                      <div class="image-loading">
+                        <el-icon><Loading /></el-icon>
+                      </div>
+                    </template>
+                  </el-image>
+                </div>
                 <div class="goods-detail">
                   <h4 class="goods-title">{{ order.goods?.description || '商品信息缺失' }}</h4>
                   <div class="goods-meta">
                     <span>分类: {{ getCategoryText(order.goods?.category) }}</span>
                     <span>成色: {{ order.goods?.condition || '未知' }}</span>
-                    <!-- 新增买家昵称显示 -->
                     <span v-if="!isSeller(order)">买家: {{ order.buyer?.nickname || '未知买家' }}</span>
                     <span v-if="isSeller(order)">卖家: {{ order.seller?.nickname || '未知卖家' }}</span>
                   </div>
@@ -88,7 +108,8 @@ import {
   Location,
   Iphone,
   Comment,
-  Picture
+  Picture,
+  Loading
 } from '@element-plus/icons-vue'
 
 const BASE_URL = 'http://localhost:8081/goods'
@@ -124,23 +145,6 @@ const filteredOrders = computed(() => {
   })
 })
 
-// 新增：确认完成订单
-const confirmComplete = (order) => {
-  ElMessageBox.confirm(
-    `确定要完成订单 ${order.orderId} 吗？`,
-    '确认操作',
-    {
-      confirmButtonText: '确定',
-      cancelButtonText: '取消',
-      type: 'warning',
-    }
-  ).then(() => {
-    handleComplete(order.orderId)
-  }).catch(() => {
-    ElMessage.info('已取消操作')
-  })
-}
-
 // 方法定义
 const getGoodsImage = (goods) => {
   return goods?.mainImage ? `${BASE_URL}${goods.mainImage}` : `${BASE_URL}/default-goods.png`
@@ -156,7 +160,7 @@ const formatTime = (time) => {
 
 const getStatusText = (status) => {
   const statusMap = {
-    UNPAID: '待支付',
+    UNPAID: '交易中',
     PAID: '已支付',
     COMPLETED: '已完成',
     CANCELLED: '已取消'
@@ -192,6 +196,22 @@ const getContactName = (order) => {
 
 const canComplete = (order) => {
   return order.buyerId === currentUserId.value && order.status === 'UNPAID'
+}
+
+const confirmComplete = (order) => {
+  ElMessageBox.confirm(
+    `确定要完成订单 ${order.orderId} 吗？`,
+    '确认操作',
+    {
+      confirmButtonText: '确定',
+      cancelButtonText: '取消',
+      type: 'warning',
+    }
+  ).then(() => {
+    handleComplete(order.orderId)
+  }).catch(() => {
+    ElMessage.info('已取消操作')
+  })
 }
 
 const fetchUserInfo = async () => {
@@ -273,6 +293,13 @@ onMounted(async () => {
   box-shadow: 0 2px 12px 0 rgba(0, 0, 0, 0.1);
 }
 
+.skeleton-item {
+  padding: 20px;
+  border-bottom: 1px solid #f0f0f0;
+  display: flex;
+  gap: 20px;
+}
+
 .order-item {
   padding: 20px;
   border-bottom: 1px solid #f0f0f0;
@@ -314,29 +341,37 @@ onMounted(async () => {
   display: flex;
   gap: 15px;
   flex: 1;
+  min-height: 120px; /* 固定最小高度防止跳动 */
+}
+
+.image-container {
+  width: 120px;
+  height: 120px;
+  flex-shrink: 0; /* 防止图片容器被压缩 */
 }
 
 .goods-image {
-  width: 120px;
-  height: 120px;
+  width: 100%;
+  height: 100%;
   border-radius: 4px;
   background-color: #f5f7fa;
-  display: flex;
-  align-items: center;
-  justify-content: center;
+  display: block;
 }
 
-.image-error {
+.image-error,
+.image-loading {
   width: 100%;
   height: 100%;
   display: flex;
   align-items: center;
   justify-content: center;
   color: #909399;
+  background-color: #f5f7fa;
 }
 
 .goods-detail {
   flex: 1;
+  min-width: 0; /* 防止文本溢出 */
 }
 
 .goods-title {
@@ -356,6 +391,7 @@ onMounted(async () => {
 
 .order-info {
   width: 300px;
+  flex-shrink: 0; /* 防止右侧信息被压缩 */
   display: flex;
   flex-direction: column;
   justify-content: space-between;
@@ -381,6 +417,9 @@ onMounted(async () => {
   display: flex;
   align-items: center;
   gap: 5px;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
 }
 
 .order-footer {
@@ -403,10 +442,14 @@ onMounted(async () => {
     flex-direction: column;
   }
   
-  .goods-image {
+  .image-container {
     width: 100%;
     height: auto;
     aspect-ratio: 1/1;
+  }
+  
+  .contact-info p {
+    white-space: normal;
   }
 }
 </style>

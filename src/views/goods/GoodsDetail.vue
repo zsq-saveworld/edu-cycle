@@ -35,6 +35,7 @@
           </div>
         </div>
         <PurchaseDialog ref="purchaseDialogRef" @success="onPurchaseSuccess" />
+        
         <!-- 商品信息区 -->
         <div class="info-section">
           <!-- 商品标题 -->
@@ -77,6 +78,10 @@
               <el-icon><Clock /></el-icon>
               <span>发布于：{{ formatTime(goods.createdAt) }}</span>
             </div>
+            <div class="meta-item">
+              <el-icon><User /></el-icon>
+              <span>状态：{{ statusMap[goods.status] || '未知' }}</span>
+            </div>
           </div>
 
           <!-- 操作按钮 -->
@@ -86,9 +91,10 @@
               size="large" 
               class="purchase-btn"
               @click="handlePurchase"
+              :disabled="!canPurchase"
             >
               <el-icon><ShoppingCart /></el-icon>
-              立即购买
+              {{ purchaseBtnText }}
             </el-button>
           </div>
 
@@ -144,11 +150,12 @@ import {
   Odometer,
   View,
   Clock,
-  ShoppingCart
+  ShoppingCart,
+  User
 } from '@element-plus/icons-vue'
 import PurchaseDialog from '@/components/PurchaseDialog.vue'
-const purchaseDialogRef = ref()
 
+const purchaseDialogRef = ref()
 const route = useRoute()
 const router = useRouter()
 
@@ -157,6 +164,7 @@ const defaultAvatar = 'https://cube.elemecdn.com/3/7c/3ea6beec64369c2642b92c6726
 const defaultGoodsImage = '/default-goods.png'
 
 // 响应式数据
+const currentUserId = ref(null)
 const goods = ref({
   goodsId: null,
   description: '',
@@ -164,6 +172,7 @@ const goods = ref({
   discountPrice: null,
   category: '',
   condition: '',
+  status: '',
   viewCount: 0,
   createdAt: '',
   images: [],
@@ -172,12 +181,13 @@ const goods = ref({
 const sellerInfo = ref({
   avatar: defaultAvatar,
   nickname: '',
-  username: ''
+  username: '',
+  userId: null
 })
 const sellerRating = ref(4.8)
 const loading = ref(true)
 
-// 分类映射
+// 映射表
 const categoryMap = {
   digital: '数码产品',
   book_toy: '书籍潮玩',
@@ -186,7 +196,6 @@ const categoryMap = {
   others: '其他'
 }
 
-// 成色映射
 const conditionMap = {
   new: '全新',
   like_new: '几乎全新',
@@ -194,12 +203,42 @@ const conditionMap = {
   used: '明显使用痕迹'
 }
 
+const statusMap = {
+  ON_SALE: '出售中',
+  TRADING: '交易中',
+  SOLD: '已售出',
+  OFF_SHELF: '已下架'
+}
+
 // 计算属性
 const isOwner = computed(() => {
-  return sellerInfo.value.userId === goods.value.userId
+  return currentUserId.value && goods.value.userId && currentUserId.value === goods.value.userId
+})
+
+const isOnSale = computed(() => {
+  return goods.value.status === 'ON_SALE'
+})
+
+const canPurchase = computed(() => {
+  return !isOwner.value && isOnSale.value
+})
+
+const purchaseBtnText = computed(() => {
+  if (isOwner.value) return '不能购买自己的商品'
+  if (!isOnSale.value) return '商品已下架'
+  return '立即购买'
 })
 
 // 方法定义
+const fetchCurrentUser = async () => {
+  try {
+    const res = await axios.get('/api/user/info')
+    currentUserId.value = res.data?.userId || res.data?.data?.userId || res?.userId
+  } catch (error) {
+    console.error('获取当前用户信息失败:', error)
+  }
+}
+
 const getImageUrl = (path) => {
   if (!path) return defaultGoodsImage
   if (path.startsWith('http')) return path
@@ -215,7 +254,7 @@ const calculateDiscount = (original, discount) => {
 }
 
 const formatTime = (time) => {
-  return dayjs(time).format('YYYY-MM-DD HH:mm')
+  return time && time !== 'N/A' ? dayjs(time).format('YYYY-MM-DD HH:mm') : '未知时间'
 }
 
 const fetchGoodsDetail = async () => {
@@ -245,8 +284,6 @@ const fetchSellerInfo = async () => {
         ? `http://localhost:8081${sellerData.avatar}`
         : defaultAvatar
     }
-    
-    console.log('卖家信息:', sellerInfo.value) // 调试用
   } catch (error) {
     console.error('获取卖家信息失败:', error)
     sellerInfo.value = {
@@ -259,13 +296,26 @@ const fetchSellerInfo = async () => {
 }
 
 const handlePurchase = () => {
-  purchaseDialogRef.value.open(goods.value.goodsId)
+  if (isOwner.value) {
+    ElMessage.warning('不能购买自己发布的商品')
+    return
+  }
+  
+  if (!isOnSale.value) {
+    ElMessage.warning('该商品已下架或已售出')
+    return
+  }
+  
+  purchaseDialogRef.value.open(goods.value.goodsId, goods.value.discountPrice || goods.value.price)
 }
+
 const onPurchaseSuccess = async () => {
   await fetchGoodsDetail()
 }
-onMounted(() => {
-  fetchGoodsDetail()
+
+onMounted(async () => {
+  await fetchCurrentUser()
+  await fetchGoodsDetail()
 })
 </script>
 
@@ -347,7 +397,7 @@ onMounted(() => {
 .price-amount {
   font-size: 32px;
   color: #f56c6c;
-  font-weight: 600;
+  font-weight: 6px;
 }
 
 .discount-tag {
@@ -391,6 +441,11 @@ onMounted(() => {
   flex: 1;
   padding: 20px;
   font-size: 16px;
+}
+
+.purchase-btn.is-disabled {
+  opacity: 0.7;
+  cursor: not-allowed;
 }
 
 .seller-info {
