@@ -160,7 +160,7 @@ const route = useRoute()
 const router = useRouter()
 
 // 常量定义
-const defaultAvatar = 'https://cube.elemecdn.com/3/7c/3ea6beec64369c2642b92c6726f1epng.png'
+const defaultAvatar = '@/assets/user.png'
 const defaultGoodsImage = '/default-goods.png'
 
 // 响应式数据

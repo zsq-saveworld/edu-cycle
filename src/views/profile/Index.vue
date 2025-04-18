@@ -13,7 +13,7 @@
         <!-- 原有头像展示 -->
         <el-avatar 
           :size="120" 
-          :src="userForm.avatar ? `http://localhost:8081${userForm.avatar}` : 'https://cube.elemecdn.com/3/7c/3ea6beec64369c2642b92c6726f1epng.png'"  
+          :src="userForm.avatar ? `http://localhost:8081${userForm.avatar}` : '@/assets/user.png'"  
         />
         <!-- 新增上传提示蒙层 -->
         <div class="upload-mask">
@@ -132,7 +132,7 @@ const handleAvatarChange = async (file) => {
     })
     
     // 更新本地头像路径（假设接口返回完整URL）
-    userForm.value.avatar = res.data.data.url
+    userForm.value.avatar = res.url
     ElMessage.success('头像更新成功')
   } catch (error) {
     console.error('头像上传失败:', error)
@@ -154,7 +154,7 @@ const loadUserInfo = async () => {
       birthday: userData.birthday || '',
       bio: userData.bio || '',
       dorm: userData.dorm || '北苑wu舍',
-      avatar: userData.avatar || 'https://cube.elemecdn.com/3/7c/3ea6beec64369c2642b92c6726f1epng.png'
+      avatar: userData.avatar || '@/assets/user.png'
     }
     
     console.log('表单数据:', userForm.value)

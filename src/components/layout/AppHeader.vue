@@ -14,7 +14,7 @@
           <span class="user-name">
             <el-avatar 
   :size="32" 
-  :src="userInfo.avatar ? `http://localhost:8081${userInfo.avatar}` : 'https://cube.elemecdn.com/3/7c/3ea6beec64369c2642b92c6726f1epng.png'"
+  :src="userInfo.avatar ? `http://localhost:8081${userInfo.avatar}` : '@/assets/user.png'"
  
 />
             <span class="name">
@@ -51,7 +51,7 @@ const emit = defineEmits(['toggle-sidebar'])
 const userInfo = ref({
   username: '',
   nickname: '',
-  avatar: 'https://cube.elemecdn.com/3/7c/3ea6beec64369c2642b92c6726f1epng.png'
+  avatar: '@/assets/user.png'
 })
 const isLoading = ref(true)
 const isCollapsed = ref(false)
@@ -74,7 +74,7 @@ const fetchUserInfo = async () => {
     userInfo.value = {
       username: backendData?.username || '未知用户',
       nickname: backendData?.nickname || backendData?.username || '新用户',
-      avatar: backendData?.avatar || 'https://example.com/default-avatar.png'
+      avatar: backendData?.avatar || '@/assets/user.png'
     }
     
     isLoading.value = false

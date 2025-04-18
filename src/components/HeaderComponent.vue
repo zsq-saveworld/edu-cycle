@@ -85,7 +85,7 @@ const router = useRouter()
 const route = useRoute()  // 新增：获取当前路由
 
 // 常量定义
-const defaultAvatar = 'https://cube.elemecdn.com/3/7c/3ea6beec64369c2642b92c6726f1epng.png'
+const defaultAvatar = '@/assets/user.png'
 
 // 响应式数据
 const isLoggedIn = ref(false)
