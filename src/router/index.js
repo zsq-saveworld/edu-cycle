@@ -23,6 +23,16 @@ const routes = [
     component: () => import('@/views/HomePage.vue'),
     meta: { requiresAuth: true },
     children: [
+      // 新增工作台路由
+      {
+        path: 'workbench',
+        name: 'Workbench',
+        component: () => import('@/views/WorkbenchPage.vue'),
+        meta: { 
+          title: '工作台',
+          requiresAuth: true
+        }
+      },
       {
         path: 'profile',
         name: 'Profile',
@@ -45,7 +55,11 @@ const routes = [
       {
         path: 'goods/publish',
         name: 'GoodsPublish',
-        component: () => import('@/views/goods/Publish.vue')
+        component: () => import('@/views/goods/Publish.vue'),
+        meta: {
+          title: '发布商品',
+          requiresAuth: true
+        }
       },
       {
         path: 'goods/edit/:id',
@@ -56,7 +70,7 @@ const routes = [
           requiresAuth: true
         }
       },
-      // 新增订单路由
+      // 订单路由
       {
         path: 'orders',
         name: 'OrderList',
@@ -78,7 +92,8 @@ const routes = [
   {
     path: '/shopping',
     name: 'shopping',
-    component: () => import('@/views/ShoppingPage.vue')
+    component: () => import('@/views/ShoppingPage.vue'),
+    meta: { title: '二手市场' }
   },
   {
     path: '/market',
