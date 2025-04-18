@@ -89,18 +89,47 @@
               商品{{ statusTextMap[form.status] }}状态下不可修改图片
             </el-alert>
           </div>
-          <el-upload
-            v-model:file-list="fileList"
-            action="#"
-            list-type="picture-card"
-            :auto-upload="false"
-            :on-change="handleChange"
-            :on-remove="handleRemove"
-            multiple
-            :disabled="form.status !== 'ON_SALE'"
-          >
-            <el-icon><Plus /></el-icon>
-          </el-upload>
+          <div class="image-upload-container">
+            <!-- 现有图片（当有新图片上传时隐藏） -->
+            <div class="existing-images" v-if="fileList.length > 0 && !hasNewImages">
+              <div class="image-preview" v-for="(file, index) in fileList" :key="file.uid || index">
+                <img :src="file.url" alt="商品图片" />
+              </div>
+            </div>
+            
+            <!-- 上传组件 -->
+            <el-upload
+              v-model:file-list="newFileList"
+              action="#"
+              list-type="picture-card"
+              :auto-upload="false"
+              :on-change="handleChange"
+              :on-remove="handleRemove"
+              multiple
+              :disabled="form.status !== 'ON_SALE'"
+              :show-file-list="true"
+            >
+              <template #trigger>
+                <el-button 
+                  v-if="hasNewImages" 
+                  type="text" 
+                  size="small" 
+                  :icon="Plus" 
+                  class="add-more-button"
+                />
+                <el-button v-else type="primary" size="small">
+                  {{ fileList.length > 0 ? '重新上传图片' : '上传图片' }}
+                </el-button>
+              </template>
+            </el-upload>
+            
+            <!-- 提示信息 -->
+            <div class="replace-tip" v-if="fileList.length > 0 && !hasNewImages">
+              <el-alert type="info" show-icon :closable="false">
+                上传新图片将替换现有图片
+              </el-alert>
+            </div>
+          </div>
         </el-form-item>
 
         <!-- 操作按钮 -->
@@ -130,7 +159,7 @@
 </template>
 
 <script setup>
-import { ref, reactive, onMounted } from 'vue'
+import { ref, reactive, onMounted, computed } from 'vue'
 import { Plus } from '@element-plus/icons-vue'
 import { ElMessage, ElMessageBox } from 'element-plus'
 import axios from '@/utils/axios'
@@ -145,8 +174,6 @@ const statusTextMap = {
   TRADING: '交易中',
   SOLD: '已下架'
 }
-
-
 
 // 表单数据
 const form = reactive({
@@ -166,7 +193,9 @@ const goodsData = ref({})
 const loading = ref(true)
 
 // 文件列表
-const fileList = ref([])
+const fileList = ref([]) // 现有图片
+const newFileList = ref([]) // 新上传的图片
+const hasNewImages = computed(() => newFileList.value.length > 0)
 
 // 商品分类选项
 const categories = [
@@ -216,7 +245,7 @@ const fetchGoodsDetail = async () => {
     
   } catch (error) {
     ElMessage.error('获取商品详情失败: ' + (error.response?.data?.message || error.message))
-    console.error('Error fetching goods detail:', error)
+    console.error('获取商品详情错误:', error)
   } finally {
     loading.value = false
   }
@@ -224,12 +253,12 @@ const fetchGoodsDetail = async () => {
 
 // 处理文件变化
 const handleChange = (file, files) => {
-  fileList.value = files
+  newFileList.value = files
 }
 
 // 处理文件移除
 const handleRemove = (file, files) => {
-  fileList.value = files
+  newFileList.value = files
 }
 
 // 提交表单
@@ -247,12 +276,14 @@ const submitForm = async () => {
       condition: form.condition
     })], { type: 'application/json' }))
     
-    // 只上传新添加的文件（有raw属性的）
-    fileList.value.forEach(file => {
-      if (file.raw) {
-        formData.append('images', file.raw)
-      }
-    })
+    // 如果有新图片上传，则上传它们（这将替换现有图片）
+    if (newFileList.value.length > 0) {
+      newFileList.value.forEach(file => {
+        if (file.raw) {
+          formData.append('images', file.raw)
+        }
+      })
+    }
     
     await axios.put('/api/goods/update', formData, {
       headers: {
@@ -264,7 +295,7 @@ const submitForm = async () => {
     router.push('/home/goods/list')
   } catch (error) {
     ElMessage.error('商品更新失败: ' + (error.response?.data?.message || error.message))
-    console.error('Error details:', error)
+    console.error('商品更新错误:', error)
   } finally {
     loading.value = false
   }
@@ -292,7 +323,7 @@ const handleSold = async () => {
   } catch (error) {
     if (error !== 'cancel') {
       ElMessage.error('操作失败: ' + (error.response?.data?.message || error.message))
-      console.error('Error details:', error)
+      console.error('下架商品错误:', error)
     }
   }
 }
@@ -325,7 +356,6 @@ onMounted(() => {
   font-weight: bold;
 }
 
-
 .price-unit {
   margin-left: 10px;
   color: #666;
@@ -339,14 +369,67 @@ onMounted(() => {
   float: right;
 }
 
-:deep(.el-upload) {
+.image-upload-container {
+  margin-top: 10px;
+}
+
+.existing-images {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px;
+  margin-bottom: 15px;
+}
+
+.image-preview {
   width: 100px;
   height: 100px;
-  line-height: 100px;
+  border: 1px dashed #d9d9d9;
+  border-radius: 6px;
+  overflow: hidden;
+}
+
+.image-preview img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+
+.replace-tip {
+  margin-top: 10px;
+  margin-bottom: 15px;
+}
+
+.add-more-button {
+  background: transparent !important;
+  border: none !important;
+  font-size: 18px;
+  color: #409eff;
+  padding: 8px;
+}
+
+.add-more-button:hover {
+  color: #66b1ff;
+}
+
+:deep(.el-upload-list--picture-card .el-upload-list__item) {
+  width: 100px;
+  height: 100px;
+}
+
+:deep(.el-upload) {
+  width: auto;
+  height: auto;
+  line-height: normal;
 }
 
 :deep(.el-upload-list__item) {
   width: 100px;
   height: 100px;
+}
+
+:deep(.el-upload-list--picture-card) {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px;
 }
 </style>
