@@ -75,6 +75,7 @@ const route = useRoute()
 const goodsList = ref([])
 const loading = ref(false)
 const activeCategory = ref('all')
+const searchQuery = ref(route.query.keyword || '')  // 新增：从路由参数初始化搜索词
 const imageLoadErrors = ref({})
 
 // 方法定义
@@ -116,7 +117,7 @@ const fetchGoods = async () => {
 
     const params = {
       category: activeCategory.value !== 'all' ? activeCategory.value : undefined,
-      keyword: route.query.keyword || undefined
+      keyword: searchQuery.value || undefined  // 使用searchQuery而不是直接route.query.keyword
     }
 
     const response = await axios.get('/api/goods/all', { params })
@@ -157,8 +158,8 @@ watch(() => route.query, (newQuery) => {
   if (newQuery.category && newQuery.category !== activeCategory.value) {
     activeCategory.value = newQuery.category
   }
-  if (newQuery.keyword) {
-    searchQuery.value = newQuery.keyword
+  if (newQuery.keyword !== searchQuery.value) {  // 新增：同步搜索词
+    searchQuery.value = newQuery.keyword || ''
   }
   fetchGoods()
 }, { immediate: true })
