@@ -17,15 +17,9 @@
             <div class="card-info">
               <h3>总收益</h3>
               <p class="amount">¥ {{ formatNumber(totalIncome) }}</p>
-              <p class="trend">
-                <span :class="incomeTrend >= 0 ? 'up' : 'down'">
-                  {{ incomeTrend >= 0 ? '↑' : '↓' }} {{ Math.abs(incomeTrend) }}%
-                </span>
-                较上月
-              </p>
             </div>
           </div>
-          <div class="card-footer" @click="navigateTo('/home/orders')">
+          <div class="card-footer" @click="navigateTo('/home/orders?tab=sell')">
             查看详情 <el-icon><ArrowRight /></el-icon>
           </div>
         </el-card>
@@ -39,12 +33,6 @@
             <div class="card-info">
               <h3>商品浏览量</h3>
               <p class="amount">{{ formatNumber(totalViews) }}</p>
-              <p class="trend">
-                <span :class="viewsTrend >= 0 ? 'up' : 'down'">
-                  {{ viewsTrend >= 0 ? '↑' : '↓' }} {{ Math.abs(viewsTrend) }}%
-                </span>
-                较上月
-              </p>
             </div>
           </div>
           <div class="card-footer" @click="navigateTo('/home/goods/list')">
@@ -60,16 +48,10 @@
             </div>
             <div class="card-info">
               <h3>订单数量</h3>
-              <p class="amount">{{ formatNumber(totalOrders) }}</p>
-              <p class="trend">
-                <span :class="ordersTrend >= 0 ? 'up' : 'down'">
-                  {{ ordersTrend >= 0 ? '↑' : '↓' }} {{ Math.abs(ordersTrend) }}%
-                </span>
-                较上月
-              </p>
+              <p class="amount">{{ formatNumber(completedOrderCount) }}</p>
             </div>
           </div>
-          <div class="card-footer" @click="navigateTo('/home/orders')">
+          <div class="card-footer" @click="navigateTo('/home/orders?tab=sell')">
             查看详情 <el-icon><ArrowRight /></el-icon>
           </div>
         </el-card>
@@ -83,12 +65,6 @@
             <div class="card-info">
               <h3>在售商品</h3>
               <p class="amount">{{ formatNumber(activeGoods) }}</p>
-              <p class="trend">
-                <span :class="goodsTrend >= 0 ? 'up' : 'down'">
-                  {{ goodsTrend >= 0 ? '↑' : '↓' }} {{ Math.abs(goodsTrend) }}%
-                </span>
-                较上月
-              </p>
             </div>
           </div>
           <div class="card-footer" @click="navigateTo('/home/goods/list')">
@@ -131,77 +107,115 @@
         </div>
       </el-card>
   
-      <!-- 近期订单和商品 -->
-      <div class="bottom-section">
-        <!-- 近期订单 -->
-        <el-card class="recent-orders">
-          <template #header>
-            <div class="card-header">
-              <h3>近期订单</h3>
-              <el-button type="text" @click="navigateTo('/home/orders')">
-                查看全部 <el-icon><ArrowRight /></el-icon>
-              </el-button>
-            </div>
-          </template>
-          <el-table :data="recentOrders" style="width: 100%" height="300">
-            <el-table-column prop="orderId" label="订单号" width="180" />
-            <el-table-column prop="goodsName" label="商品名称" />
-            <el-table-column prop="amount" label="金额" width="120">
-              <template #default="{ row }">
-                ¥ {{ formatNumber(row.amount) }}
-              </template>
-            </el-table-column>
-            <el-table-column prop="status" label="状态" width="120">
-              <template #default="{ row }">
-                <el-tag :type="getOrderStatusTag(row.status)">
-                  {{ formatOrderStatus(row.status) }}
-                </el-tag>
-              </template>
-            </el-table-column>
-            <el-table-column prop="createdAt" label="日期" width="180" />
-          </el-table>
-        </el-card>
-  
-        <!-- 热门商品 -->
-        <el-card class="popular-goods">
-          <template #header>
-            <div class="card-header">
-              <h3>热门商品</h3>
-              <el-button type="text" @click="navigateTo('/home/goods/list')">
-                查看全部 <el-icon><ArrowRight /></el-icon>
-              </el-button>
-            </div>
-          </template>
-          <div class="goods-list">
-            <div v-for="goods in popularGoods" :key="goods.id" class="goods-item" @click="navigateTo(`/detail/${goods.id}`)">
-              <el-image :src="goods.image" fit="cover" class="goods-image" />
-              <div class="goods-info">
-                <h4>{{ goods.name }}</h4>
-                <p class="goods-price">¥ {{ formatNumber(goods.price) }}</p>
-                <div class="goods-stats">
-                  <span><el-icon><View /></el-icon> {{ goods.views }}</span>
-                  <span><el-icon><Star /></el-icon> {{ goods.likes }}</span>
-                </div>
-              </div>
-            </div>
+      <!-- 最近订单 -->
+      <el-card class="order-table">
+        <template #header>
+          <div class="card-header">
+            <h3>最近订单</h3>
+            <el-button type="text" @click="navigateTo('/home/orders')">
+              查看全部 <el-icon><ArrowRight /></el-icon>
+            </el-button>
           </div>
-        </el-card>
-      </div>
+        </template>
+        <el-table 
+          :data="recentOrders" 
+          style="width: 100%"
+          stripe
+          border
+          class="order-table-container"
+        >
+          <el-table-column prop="orderId" label="订单号" width="180" />
+          <el-table-column prop="goodsName" label="商品名称" min-width="150" />
+          <el-table-column label="买家" width="120">
+            <template #default="{ row }">
+              {{ row.buyer?.nickname || row.buyer?.username || '未知买家' }}
+            </template>
+          </el-table-column>
+          <el-table-column prop="amount" label="金额" width="120" align="right">
+            <template #default="{ row }">
+              ¥ {{ formatNumber(row.amount) }}
+            </template>
+          </el-table-column>
+          <el-table-column prop="status" label="状态" width="120" align="center">
+            <template #default="{ row }">
+              <el-tag :type="getOrderStatusTag(row.status)">
+                {{ formatOrderStatus(row.status) }}
+              </el-tag>
+            </template>
+          </el-table-column>
+          <el-table-column label="日期" width="180" align="center">
+            <template #default="{ row }">
+              {{ formatDate(row.createdAt) }}
+            </template>
+          </el-table-column>
+        </el-table>
+      </el-card>
     </div>
   </template>
   
   <script setup>
-  import { ref, onMounted } from 'vue'
+  import { ref, onMounted, computed } from 'vue'
   import { useRouter } from 'vue-router'
   import { 
-    Money, View, Document, Goods, ArrowRight, Star,
+    Money, View, Document, Goods, ArrowRight,
     Box, Lollipop, Reading, Iphone, Notebook, Brush
   } from '@element-plus/icons-vue'
+  import axios from '@/utils/axios'
   
   const router = useRouter()
   
   // 用户信息
   const username = ref('用户')
+  const currentUserId = ref(null)
+  
+  // 获取用户信息
+  const fetchUserInfo = async () => {
+    try {
+      const response = await axios.get('/api/user/info')
+      const userData = response.data?.data || response.data || response
+      username.value = userData.nickname || userData.username || localStorage.getItem('nickname') || '用户'
+      currentUserId.value = userData.userId
+      
+      if (userData.nickname) {
+        localStorage.setItem('nickname', userData.nickname)
+      }
+    } catch (error) {
+      console.error('获取用户信息失败:', error)
+      username.value = localStorage.getItem('nickname') || localStorage.getItem('username') || '用户'
+    }
+  }
+  
+  // 订单数据
+  const orders = ref([])
+  const goodsData = ref([])
+  
+  // 获取订单数据
+  const fetchOrders = async () => {
+    try {
+      const response = await axios.get('/api/orders/my')
+      const data = response.data?.data || response.data || response
+      orders.value = Array.isArray(data) ? data.map(order => ({
+        ...order,
+        goodsName: order.goods?.description || '未知商品',
+        buyer: order.buyer || {},
+        seller: order.seller || {}
+      })) : []
+    } catch (error) {
+      console.error('获取订单失败:', error)
+      orders.value = []
+    }
+  }
+  
+  // 获取商品数据
+  const fetchGoodsData = async () => {
+    try {
+      const response = await axios.get('/api/goods/my')
+      goodsData.value = response.data?.data || response.data || response
+    } catch (error) {
+      console.error('获取商品数据失败:', error)
+      goodsData.value = []
+    }
+  }
   
   // 当前日期
   const currentDate = ref('')
@@ -211,45 +225,113 @@
     currentDate.value = now.toLocaleDateString('zh-CN', options)
   }
   
-  // 概览数据
-  const totalIncome = ref(12850.75)
-  const totalViews = ref(3248)
-  const totalOrders = ref(56)
-  const activeGoods = ref(23)
-  const incomeTrend = ref(12.5)
-  const viewsTrend = ref(8.3)
-  const ordersTrend = ref(5.2)
-  const goodsTrend = ref(-2.1)
+  // 计算总收益（已完成订单的金额总和）
+  const totalIncome = computed(() => {
+    if (!orders.value.length || !currentUserId.value) return 0
+    
+    return orders.value.reduce((sum, order) => {
+      // 判断是否是卖出的订单且状态为已完成
+      const isSeller = (order.seller && order.seller.userId === currentUserId.value) || 
+                      (order.goods && order.goods.userId === currentUserId.value)
+      const isCompleted = order.status === 'COMPLETED'
+      
+      return isSeller && isCompleted ? sum + (order.amount || 0) : sum
+    }, 0)
+  })
+  
+  // 计算商品总浏览量
+  const totalViews = computed(() => {
+    if (!goodsData.value.length) return 0
+    return goodsData.value.reduce((sum, goods) => sum + (goods.viewCount || 0), 0)
+  })
+  
+  // 计算在售商品数量
+  const activeGoods = computed(() => {
+    if (!goodsData.value.length) return 0
+    return goodsData.value.filter(goods => goods.status === 'ON_SALE').length
+  })
+  
+  // 计算已完成订单数量
+  const completedOrderCount = computed(() => {
+    if (!orders.value.length || !currentUserId.value) return 0
+    
+    return orders.value.filter(order => {
+      const isSeller = (order.seller && order.seller.userId === currentUserId.value) || 
+                      (order.goods && order.goods.userId === currentUserId.value)
+      return isSeller && order.status === 'COMPLETED'
+    }).length
+  })
+  
+  // 最近5条订单
+  const recentOrders = computed(() => {
+    if (!orders.value.length || !currentUserId.value) return []
+    
+    // 筛选卖出的订单并按时间降序排序
+    const sellerOrders = orders.value.filter(order => 
+      (order.seller && order.seller.userId === currentUserId.value) || 
+      (order.goods && order.goods.userId === currentUserId.value)
+    ).sort((a, b) => new Date(b.createdAt) - new Date(a.createdAt))
+    
+    return sellerOrders.slice(0, 5)
+  })
   
   // 分类销售数据
-  const categorySales = ref([
-    { name: '电子产品', sales: 18, amount: 8560, percentage: 42 },
-    { name: '书籍', sales: 12, amount: 1560, percentage: 28 },
-    { name: '服饰', sales: 8, amount: 2450, percentage: 20 },
-    { name: '日用品', sales: 5, amount: 680, percentage: 10 }
-  ])
+  const categorySales = computed(() => {
+    if (!orders.value.length || !currentUserId.value) return []
+    
+    const categories = {}
+    
+    // 统计各分类的销售数据
+    orders.value.forEach(order => {
+      const isSeller = (order.seller && order.seller.userId === currentUserId.value) || 
+                      (order.goods && order.goods.userId === currentUserId.value)
+      const isCompleted = order.status === 'COMPLETED'
+      
+      if (isSeller && isCompleted) {
+        const categoryName = getCategoryName(order.goods?.category)
+        const category = categories[categoryName] || {
+          name: categoryName,
+          sales: 0,
+          amount: 0
+        }
+        
+        category.sales += 1
+        category.amount += order.amount || 0
+        categories[categoryName] = category
+      }
+    })
+    
+    // 转换为数组并计算百分比
+    const result = Object.values(categories)
+    const totalSales = result.reduce((sum, cat) => sum + cat.sales, 0)
+    
+    return result.map(cat => ({
+      ...cat,
+      percentage: totalSales > 0 ? Math.round((cat.sales / totalSales) * 100) : 0
+    }))
+  })
   
-  // 近期订单
-  const recentOrders = ref([
-    { orderId: 'ORD20230501001', goodsName: '二手iPhone 12', amount: 3200, status: 'COMPLETED', createdAt: '2023-05-01 14:30' },
-    { orderId: 'ORD20230428002', goodsName: 'Java编程思想', amount: 45, status: 'SHIPPED', createdAt: '2023-04-28 09:15' },
-    { orderId: 'ORD20230425003', goodsName: '冬季羽绒服', amount: 280, status: 'PAID', createdAt: '2023-04-25 16:45' },
-    { orderId: 'ORD20230420004', goodsName: '蓝牙耳机', amount: 120, status: 'COMPLETED', createdAt: '2023-04-20 11:20' },
-    { orderId: 'ORD20230415005', goodsName: '高等数学教材', amount: 30, status: 'COMPLETED', createdAt: '2023-04-15 19:05' }
-  ])
-  
-  // 热门商品
-  const popularGoods = ref([
-    { id: 101, name: '二手iPhone 12', price: 3200, views: 256, likes: 32, image: 'https://via.placeholder.com/80' },
-    { id: 102, name: 'Java编程思想', price: 45, views: 189, likes: 28, image: 'https://via.placeholder.com/80' },
-    { id: 103, name: '冬季羽绒服', price: 280, views: 145, likes: 18, image: 'https://via.placeholder.com/80' },
-    { id: 104, name: '蓝牙耳机', price: 120, views: 132, likes: 15, image: 'https://via.placeholder.com/80' },
-    { id: 105, name: '高等数学教材', price: 30, views: 98, likes: 12, image: 'https://via.placeholder.com/80' }
-  ])
+  // 分类名称映射
+  const getCategoryName = (category) => {
+    const categoryMap = {
+      'digital': '数码产品',
+      'beauty': '美妆个护',
+      'clothing': '服装鞋帽',
+      'book_toy': '书籍玩具',
+      'others': '其他'
+    }
+    return categoryMap[category] || '其他'
+  }
   
   // 方法
   const formatNumber = (num) => {
     return new Intl.NumberFormat('zh-CN').format(num)
+  }
+  
+  const formatDate = (dateString) => {
+    if (!dateString) return '未知日期'
+    const date = new Date(dateString)
+    return date.toLocaleDateString('zh-CN', { year: 'numeric', month: '2-digit', day: '2-digit' })
   }
   
   const navigateTo = (path) => {
@@ -258,11 +340,10 @@
   
   const getCategoryIcon = (category) => {
     const icons = {
-      '电子产品': Iphone,
-      '书籍': Reading,
-      '服饰': Box,
-      '日用品': Lollipop,
-      '文具': Notebook,
+      '数码产品': Iphone,
+      '美妆个护': Lollipop,
+      '服装鞋帽': Box,
+      '书籍玩具': Reading,
       '其他': Brush
     }
     return icons[category] || Goods
@@ -270,17 +351,18 @@
   
   const getCategoryColor = (category) => {
     const colors = {
-      '电子产品': '#409EFF',
-      '书籍': '#67C23A',
-      '服饰': '#E6A23C',
-      '日用品': '#F56C6C'
+      '数码产品': '#409EFF',
+      '美妆个护': '#F56C6C',
+      '服装鞋帽': '#E6A23C',
+      '书籍玩具': '#67C23A'
     }
     return colors[category] || '#909399'
   }
   
   const getOrderStatusTag = (status) => {
     const tags = {
-      'PAID': 'warning',
+      'UNPAID': 'warning',
+      'PAID': 'primary',
       'SHIPPED': '',
       'COMPLETED': 'success',
       'CANCELLED': 'danger'
@@ -290,6 +372,7 @@
   
   const formatOrderStatus = (status) => {
     const statusMap = {
+      'UNPAID': '交易中',
       'PAID': '已支付',
       'SHIPPED': '已发货',
       'COMPLETED': '已完成',
@@ -299,9 +382,11 @@
   }
   
   // 生命周期钩子
-  onMounted(() => {
+  onMounted(async () => {
     updateCurrentDate()
-    // 这里可以添加API调用获取真实数据
+    await fetchUserInfo()
+    await fetchOrders()
+    await fetchGoodsData()
   })
   </script>
   
@@ -396,23 +481,6 @@
     margin-bottom: 4px;
   }
   
-  .card-info .trend {
-    font-size: 12px;
-    color: #909399;
-  }
-  
-  .card-info .trend span {
-    font-weight: bold;
-  }
-  
-  .card-info .trend .up {
-    color: #67C23A;
-  }
-  
-  .card-info .trend .down {
-    color: #F56C6C;
-  }
-  
   .card-footer {
     border-top: 1px solid #ebeef5;
     padding: 12px 16px;
@@ -486,91 +554,43 @@
     margin-top: 8px;
   }
   
-  /* 底部区域 */
-  .bottom-section {
-    display: grid;
-    grid-template-columns: 2fr 1fr;
-    gap: 16px;
+  /* 订单表 */
+  .order-table {
+    margin-bottom: 20px;
   }
   
-  .recent-orders, .popular-goods {
-    height: 100%;
+  .order-table-container {
+    max-height: 600px;
+    overflow-y: auto;
   }
   
-  /* 热门商品列表 */
-  .goods-list {
-    display: flex;
-    flex-direction: column;
-    gap: 12px;
+  /* 调整表格行高 */
+  :deep(.el-table__row) {
+    height: 50px;
   }
   
-  .goods-item {
-    display: flex;
-    align-items: center;
-    padding: 12px;
-    border-radius: 6px;
-    cursor: pointer;
-    transition: all 0.2s;
-  }
-  
-  .goods-item:hover {
-    background-color: #f5f7fa;
-  }
-  
-  .goods-image {
-    width: 60px;
-    height: 60px;
-    border-radius: 4px;
-    margin-right: 12px;
-  }
-  
-  .goods-info {
-    flex: 1;
-  }
-  
-  .goods-info h4 {
-    font-size: 14px;
-    color: #303133;
-    margin-bottom: 4px;
-  }
-  
-  .goods-price {
-    font-size: 16px;
-    font-weight: bold;
-    color: #F56C6C;
-    margin-bottom: 4px;
-  }
-  
-  .goods-stats {
-    display: flex;
-    gap: 12px;
-    font-size: 12px;
-    color: #909399;
-  }
-  
-  .goods-stats span {
-    display: flex;
-    align-items: center;
-  }
-  
-  .goods-stats .el-icon {
-    margin-right: 4px;
+  /* 调整表格单元格内边距 */
+  :deep(.el-table td),
+  :deep(.el-table th) {
+    padding: 8px 0;
   }
   
   /* 响应式设计 */
   @media (max-width: 1200px) {
-    .overview-cards, .category-grid {
+    .overview-cards,
+    .category-grid {
       grid-template-columns: repeat(2, 1fr);
-    }
-    
-    .bottom-section {
-      grid-template-columns: 1fr;
     }
   }
   
   @media (max-width: 768px) {
-    .overview-cards, .category-grid {
+    .overview-cards,
+    .category-grid {
       grid-template-columns: 1fr;
+    }
+    
+    .order-table-container {
+      max-height: 400px;
     }
   }
   </style>
