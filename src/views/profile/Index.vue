@@ -133,7 +133,8 @@ const handleAvatarChange = async (file) => {
     
     // 更新本地头像路径（假设接口返回完整URL）
     userForm.value.avatar = res.url
-    ElMessage.success('头像更新成功')
+    // 上传成功后刷新页面
+    window.location.reload()
   } catch (error) {
     console.error('头像上传失败:', error)
     ElMessage.error('头像上传失败')
