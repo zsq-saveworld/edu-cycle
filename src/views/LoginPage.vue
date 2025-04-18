@@ -1,39 +1,63 @@
 <template>
-  <div class="page-container">
-    <div class="wrapper">
-      <form @submit.prevent="handleLogin">
-        <h2>登录</h2>
-        <div class="input-filed">
-          <input 
-            type="text" 
-            v-model.trim="username" 
-            required
-            placeholder=" "
-          />
-          <label>请输入账号</label>
+  <div class="login-container">
+    <!-- 左侧图片区域 (70%) -->
+    <div class="login-image">
+      <img src="/src/assets/cs.jpg" alt="背景图" class="bg-image" />
+    </div>
+    
+    <!-- 右侧登录表单区域 (30%) -->
+    <div class="login-form">
+      <div class="form-wrapper">
+        <!-- Logo和标题 -->
+        <div class="logo-container">
+          <img src="@/assets/logo.png" alt="校易淘" class="logo" />
+          <span class="logo-text">校易淘</span>
         </div>
-        <div class="input-filed">
-          <input 
-            type="password" 
-            v-model.trim="password" 
-            required
-            placeholder=" "
-          />
-          <label>请输入密码</label>
+        
+        <h2>欢迎回来</h2>
+        <p class="subtitle">请登录您的账户</p>
+        
+        <form @submit.prevent="handleLogin">
+          <div class="form-group">
+            <label for="username">账号</label>
+            <input 
+              id="username"
+              type="text" 
+              v-model.trim="username" 
+              required
+              placeholder="请输入您的账号"
+            />
+          </div>
+          
+          <div class="form-group">
+            <label for="password">密码</label>
+            <input 
+              id="password"
+              type="password" 
+              v-model.trim="password" 
+              required
+              placeholder="请输入您的密码"
+            />
+          </div>
+          
+          <button 
+            type="submit" 
+            :disabled="isLoading"
+            :class="{ 'loading': isLoading }"
+          >
+            <span v-if="!isLoading">登录</span>
+            <span v-else class="loading-text">
+              <span class="loading-dots">.</span>
+              <span class="loading-dots">.</span>
+              <span class="loading-dots">.</span>
+            </span>
+          </button>
+        </form>
+        
+        <div class="register-link">
+          还没有账号？<a href="#" @click.prevent="goToRegister">立即注册</a>
         </div>
-        <button 
-          type="submit" 
-          :disabled="isLoading"
-          :class="{ 'loading': isLoading }"
-        >
-          {{ isLoading ? '登录中...' : '登录' }}
-        </button>
-        <div class="register">
-          <p>还没有账号？ 
-            <a href="#" @click.prevent="goToRegister">立即注册</a>
-          </p>
-        </div>
-      </form>
+      </div>
     </div>
   </div>
 </template>
@@ -51,7 +75,6 @@ export default {
   },
   methods: {
     async handleLogin() {
-      // 基础验证
       if (!this.username || !this.password) {
         this.$message.warning('请输入用户名和密码')
         return
@@ -64,13 +87,11 @@ export default {
           password: this.password
         })
 
-        // 处理业务逻辑错误（code非200）
         if (response.data.code !== 200) {
           this.$message.error(response.data.message || '登录失败')
           return
         }
 
-        // 登录成功处理
         const token = response.data.data?.token
         if (token) {
           localStorage.setItem('token', token)
@@ -82,20 +103,16 @@ export default {
           this.$message.error('令牌获取失败')
         }
       } catch (error) {
-        // 细化错误处理
         if (error.response) {
-          // 后端返回的错误（4xx/5xx）
           const errorData = error.response.data
           if (errorData.code === 400) {
-            this.$message.error(errorData.message) // 直接显示用户未注册/密码错误
+            this.$message.error(errorData.message)
           } else {
             this.$message.error(errorData.message || `请求错误：${error.response.status}`)
           }
         } else if (error.request) {
-          // 请求已发送但无响应
           this.$message.error('网络连接异常，请检查网络')
         } else {
-          // 其他配置错误
           this.$message.error('请求配置错误：' + error.message)
         }
       } finally {
@@ -108,4 +125,4 @@ export default {
   }
 }
 </script>
-<style scoped src="@/css/login.css"></style>
+
