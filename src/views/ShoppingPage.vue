@@ -523,25 +523,24 @@ const loadingRecommendations = ref(false)
 const getImageUrl = (imgPath) => {
   if (!imgPath) return '/default-goods.png';
   
-  // 情况1：已经是完整URL
+  // 已经是完整URL
   if (imgPath.startsWith('http')) return imgPath;
   
   return `${BASE_URL}/goods/${imgPath.replace(/^\//, '')}`;
 }
 
 /**
- * 获取随机推荐商品（关键修正）
+ * 获取随机推荐商品
  */
  const fetchRandomGoods = async () => {
   try {
     loadingRecommendations.value = true;
     
-    // 方案1：先尝试直接获取数据
     const { data } = await axios.get('/api/goods/random', {
       params: { count: 5 },
       transformResponse: [function (data) {
         console.log('原始响应数据:', data) // 打印最原始响应
-        return JSON.parse(data) // 确保不丢失原始结构
+        return JSON.parse(data) 
       }]
     });
 
@@ -568,7 +567,6 @@ const getImageUrl = (imgPath) => {
       response: error.response?.data
     });
     
-    // 方案2：降级使用fetch API
     try {
       const fallbackResponse = await fetch(`${BASE_URL}/api/goods/random?count=5`);
       const fallbackData = await fallbackResponse.json();

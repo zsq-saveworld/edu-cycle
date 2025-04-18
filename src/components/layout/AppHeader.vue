@@ -67,9 +67,7 @@ const fetchUserInfo = async () => {
   try {
     const response = await axios.get('/api/user/info')
     console.log('[调试] 完整响应:', response)
-    
-    // 确保正确访问嵌套数据
-    // const backendData = response.data.data
+
     const backendData = response
     console.log('[调试] 用户数据:', backendData)
 
@@ -87,7 +85,7 @@ const fetchUserInfo = async () => {
   }
 }
 
-// 退出登录（保留原始逻辑并优化）
+// 退出登录
 const logout = () => {
   // 1. 清除本地存储
   localStorage.removeItem('token')

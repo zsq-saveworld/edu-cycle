@@ -12,6 +12,8 @@ export default {
 </script>
 
 <style>
+ @import "@/assets/css/base.css"; /* 基础样式 */
+ @import "@/assets/css/shopping.css"; /* 确保购物页样式提前加载 */
 #app {
   font-family: Arial, sans-serif;
   -webkit-font-smoothing: antialiased;

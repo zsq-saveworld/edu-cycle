@@ -80,8 +80,8 @@ defineProps({
   flex-direction: column;
   align-items: center;
   justify-content: center;
-  position: relative; /* 新增，为子元素定位提供基准 */
-  height: 120px; /* 增加高度以容纳重叠的图片 */
+  position: relative; 
+  height: 120px; 
 }
 
 .logo-main {

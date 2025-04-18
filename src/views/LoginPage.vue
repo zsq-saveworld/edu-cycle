@@ -97,7 +97,7 @@ export default {
           localStorage.setItem('token', token)
           this.$message.success('登录成功，正在跳转...')
           setTimeout(() => {
-            this.$router.push('/home')
+            this.$router.push('/shopping')
           }, 1500)
         } else {
           this.$message.error('令牌获取失败')

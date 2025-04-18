@@ -23,7 +23,7 @@ const routes = [
     component: () => import('@/views/HomePage.vue'),
     meta: { requiresAuth: true },
     children: [
-      // 新增工作台路由
+      // 工作台路由
       {
         path: 'workbench',
         name: 'Workbench',
@@ -82,7 +82,7 @@ const routes = [
       }
     ]
   },
-  // 商品详情页（独立路由）
+  // 商品详情页
   {
     path: '/detail/:id',
     name: 'GoodsDetail',
