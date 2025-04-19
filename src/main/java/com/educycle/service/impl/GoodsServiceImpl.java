@@ -36,7 +36,7 @@ public class GoodsServiceImpl implements GoodsService {
         return findByUsernameAndStatus(username, null);
     }
 
-    // 新增带状态筛选的方法
+    // 带状态筛选的方法
     @Override
     public List<Goods> findByUsernameAndStatus(String username, String status) {
         // 获取用户信息
@@ -50,7 +50,7 @@ public class GoodsServiceImpl implements GoodsService {
         QueryWrapper<Goods> queryWrapper = new QueryWrapper<>();
         queryWrapper.eq("user_id", userId);
 
-        // 添加状态筛选条件
+        // 状态筛选条件
         if (StringUtils.hasText(status) && !"all".equalsIgnoreCase(status)) {
             queryWrapper.eq("status", status);
         }

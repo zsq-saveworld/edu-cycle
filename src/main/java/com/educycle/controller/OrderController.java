@@ -25,7 +25,7 @@ public class OrderController {
     @Autowired
     private OrderService orderService;
 
-    // 新增POST请求映射
+    // POST请求映射
     @PostMapping
     public ResponseEntity<Map<String, Object>> createOrder(
             Authentication authentication,

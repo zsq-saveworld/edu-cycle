@@ -14,8 +14,8 @@ public class Goods {
 
     private Integer userId;
 
-    // 使用枚举类型（需要与数据库enum匹配）
-    private String category; // 实际开发建议使用枚举类
+    // 使用枚举类型
+    private String category;
 
     private String description;
 
@@ -36,6 +36,6 @@ public class Goods {
     // 非数据库字段（用于接收图片列表）
     @TableField(exist = false)
     private List<String> images;
-    @TableField(exist = false) // 新增主图字段
+    @TableField(exist = false) // 主图字段
     private String mainImage;
 }

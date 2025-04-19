@@ -21,11 +21,11 @@ public class GoodsController {
     private GoodsService goodsService;
 
 
-    // 添加status请求参数
+
     @GetMapping("/my")
     public ResponseEntity<List<Goods>> getMyGoods(
             Authentication authentication,
-            @RequestParam(required = false) String status  // 新增筛选参数
+            @RequestParam(required = false) String status  // 筛选
     ) {
         String username = authentication.getName();
         List<Goods> goodsList = goodsService.findByUsernameAndStatus(username, status);

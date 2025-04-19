@@ -14,7 +14,6 @@ public class WebConfig implements WebMvcConfigurer {
                 .addResourceLocations("file:./src/assets/uploads/");
         registry.addResourceHandler("/goods/**")
                 .addResourceLocations("file:./src/assets/goods/");
-        // 可选：添加其他静态资源映射（如图标）
         registry.addResourceHandler("/favicon.ico")
                 .addResourceLocations("classpath:/static/");
     }
