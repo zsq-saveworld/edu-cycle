@@ -16,45 +16,61 @@
       </div>
       
       <div class="goods-list">
-        <div v-loading="loading" class="goods-grid">
-          <div 
-            v-for="(item, index) in goodsList" 
-            :key="item.goodsId || index" 
-            class="goods-item"
-            @click="goToDetail(item.goodsId)"
-          >
-            <div class="image-container">
-              <img 
-                :src="getGoodsImageUrl(item)" 
-                class="goods-image"
-                @error="handleImageError($event, index)"
-                loading="lazy"
-              />
-              <div class="status-tag">
-                <el-tag type="success" size="small">出售中</el-tag>
+        <transition name="fade" mode="out-in">
+          <div v-if="!loading" key="content">
+            <div v-if="goodsList.length > 0" class="goods-grid">
+              <div 
+                v-for="(item, index) in goodsList" 
+                :key="item.goodsId || index" 
+                class="goods-item"
+                @click="goToDetail(item.goodsId)"
+              >
+                <div class="image-container">
+                  <img 
+                    :src="getGoodsImageUrl(item)" 
+                    class="goods-image"
+                    @error="handleImageError($event, index)"
+                    loading="lazy"
+                    :style="{ opacity: imageLoaded[index] ? 1 : 0 }"
+                    @load="handleImageLoad(index)"
+                  />
+                  <div class="status-tag">
+                    <el-tag type="success" size="small">出售中</el-tag>
+                  </div>
+                </div>
+                
+                <div class="goods-info">
+                  <div class="price-section">
+                    <span class="current-price">¥{{ formatPrice(item.discountPrice || item.price) }}</span>
+                    <del v-if="item.discountPrice" class="original-price">¥{{ formatPrice(item.price) }}</del>
+                  </div>
+                  <div class="description">{{ item.description || '暂无描述' }}</div>
+                  <div class="meta-info">
+                    <span>浏览 {{ item.viewCount || 0 }}</span>
+                    <span>成色 {{ item.condition || '未知' }}</span>
+                    <span>发布于 {{ formatTime(item.createdAt) }}</span>
+                  </div>
+                </div>
               </div>
             </div>
             
-            <div class="goods-info">
-              <div class="price-section">
-                <span class="current-price">¥{{ formatPrice(item.discountPrice || item.price) }}</span>
-                <del v-if="item.discountPrice" class="original-price">¥{{ formatPrice(item.price) }}</del>
-              </div>
-              <div class="description">{{ item.description || '暂无描述' }}</div>
-              <div class="meta-info">
-                <span>浏览 {{ item.viewCount || 0 }}</span>
-                <span>成色 {{ item.condition || '未知' }}</span>
-                <span>发布于 {{ formatTime(item.createdAt) }}</span>
+            <el-empty 
+              v-else
+              description="暂无商品"
+              class="empty-tip"
+            />
+          </div>
+          <div v-else key="loading" class="skeleton-grid">
+            <div v-for="i in 8" :key="i" class="skeleton-item">
+              <div class="skeleton-image"></div>
+              <div class="skeleton-info">
+                <div class="skeleton-line"></div>
+                <div class="skeleton-line short"></div>
+                <div class="skeleton-line shorter"></div>
               </div>
             </div>
           </div>
-        </div>
-        
-        <el-empty 
-          v-if="!loading && goodsList.length === 0" 
-          description="暂无商品"
-          class="empty-tip"
-        />
+        </transition>
       </div>
     </div>
   </div>
@@ -75,8 +91,9 @@ const route = useRoute()
 const goodsList = ref([])
 const loading = ref(false)
 const activeCategory = ref('all')
-const searchQuery = ref(route.query.keyword || '')  // 新增：从路由参数初始化搜索词
+const searchQuery = ref(route.query.keyword || '')
 const imageLoadErrors = ref({})
+const imageLoaded = ref({})
 
 // 方法定义
 const getGoodsImageUrl = (item) => {
@@ -93,6 +110,10 @@ const handleImageError = (e, index) => {
   console.error(`图片加载失败: ${e.target.src}`)
   imageLoadErrors.value[index] = true
   e.target.src = '/default-goods.png'
+}
+
+const handleImageLoad = (index) => {
+  imageLoaded.value[index] = true
 }
 
 const formatPrice = (price) => {
@@ -112,12 +133,11 @@ const formatTime = (timeStr) => {
 const fetchGoods = async () => {
   try {
     loading.value = true
-    goodsList.value = []
-    imageLoadErrors.value = {}
-
+    imageLoaded.value = {}
+    
     const params = {
       category: activeCategory.value !== 'all' ? activeCategory.value : undefined,
-      keyword: searchQuery.value || undefined  // 使用searchQuery而不是直接route.query.keyword
+      keyword: searchQuery.value || undefined
     }
 
     const response = await axios.get('/api/goods/all', { params })
@@ -158,7 +178,7 @@ watch(() => route.query, (newQuery) => {
   if (newQuery.category && newQuery.category !== activeCategory.value) {
     activeCategory.value = newQuery.category
   }
-  if (newQuery.keyword !== searchQuery.value) {  // 新增：同步搜索词
+  if (newQuery.keyword !== searchQuery.value) {
     searchQuery.value = newQuery.keyword || ''
   }
   fetchGoods()
@@ -172,4 +192,5 @@ onMounted(() => {
   fetchGoods()
 })
 </script>
+
 <style scoped src="@/css/market.css"></style>
