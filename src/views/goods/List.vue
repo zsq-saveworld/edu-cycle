@@ -46,8 +46,8 @@
           
           <div class="goods-info">
             <div class="price-section">
-              <span class="current-price">¥{{ item.discount_price || item.price }}</span>
-              <del v-if="item.discount_price" class="original-price">¥{{ item.price }}</del>
+              <span class="current-price">¥{{ item.discountPrice || item.price }}</span>
+              <del v-if="item.discountPrice" class="original-price">¥{{ item.price }}</del>
             </div>
             <div class="description">{{ item.description }}</div>
             <div class="meta-info">

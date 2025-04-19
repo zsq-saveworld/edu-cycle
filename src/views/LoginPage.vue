@@ -96,9 +96,7 @@ export default {
         if (token) {
           localStorage.setItem('token', token)
           this.$message.success('登录成功，正在跳转...')
-          setTimeout(() => {
-            this.$router.push('/shopping')
-          }, 1500)
+           window.location.href = '/shopping'
         } else {
           this.$message.error('令牌获取失败')
         }
