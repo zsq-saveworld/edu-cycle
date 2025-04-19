@@ -37,14 +37,14 @@ export default {
     // 防抖的路由切换处理
     const handleRouteChange = debounce(() => {
       globalLoading.value = false
-    }, 300)
+    }, 10)
 
     // 监听路由变化显示全局加载
     router.beforeEach(() => {
       clearTimeout(loadingTimeout)
       loadingTimeout = setTimeout(() => {
         globalLoading.value = true
-      }, 150) // 150ms后显示加载动画
+      }, 10) // 100ms后显示加载动画
     })
 
     router.afterEach(() => {
