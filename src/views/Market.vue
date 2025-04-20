@@ -47,7 +47,7 @@
                   <div class="description">{{ item.description || '暂无描述' }}</div>
                   <div class="meta-info">
                     <span>浏览 {{ item.viewCount || 0 }}</span>
-                    <span>成色 {{ item.condition || '未知' }}</span>
+                    <span>成色 {{ conditionMap[item.condition] || '未知' }}</span>
                     <span>发布于 {{ formatTime(item.createdAt) }}</span>
                   </div>
                 </div>
@@ -94,7 +94,12 @@ const activeCategory = ref('all')
 const searchQuery = ref(route.query.keyword || '')
 const imageLoadErrors = ref({})
 const imageLoaded = ref({})
-
+const conditionMap = {
+  new: '全新',
+  like_new: '几乎全新',
+  lightly_used: '轻微使用痕迹',
+  used: '明显使用痕迹'
+}
 // 方法定义
 const getGoodsImageUrl = (item) => {
   if (!item) return '/default-goods.png'
