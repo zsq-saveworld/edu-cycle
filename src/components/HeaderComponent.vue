@@ -82,8 +82,7 @@ import axios from '@/utils/axios'
 import { ElMessage } from 'element-plus'
 
 const router = useRouter()
-const route = useRoute()  // 新增：获取当前路由
-
+const route = useRoute() 
 // 常量定义
 const defaultAvatar = '@/assets/user.png'
 
@@ -95,7 +94,7 @@ const userInfo = ref({
   nickname: '',
   avatar: ''
 })
-const searchQuery = ref(route.query.keyword || '')  // 修改：从路由参数初始化搜索词
+const searchQuery = ref(route.query.keyword || '')  
 const props = defineProps({
   activeIndex: {
     type: String,

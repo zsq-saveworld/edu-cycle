@@ -51,6 +51,6 @@ const handleToggleSidebar = () => {
 .el-main {
   background-color: #f5f7fa;
   padding: 20px;
-  overflow-y: auto; /* 添加滚动控制 */
+  overflow-y: auto; 
 }
 </style>

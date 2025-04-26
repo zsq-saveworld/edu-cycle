@@ -3,7 +3,7 @@ import { ElMessage, ElLoading } from 'element-plus'
 
 // 创建axios实例
 const instance = axios.create({
-  baseURL: 'http://localhost:8081', // 基础URL不带/api，避免重复
+  baseURL: 'http://localhost:8081', 
   timeout: 15000,
   withCredentials: true,
   headers: {

@@ -2,7 +2,7 @@
   <div class="profile-container">
     <!-- 头像展示与上传区域 -->
     <div class="avatar-section">
-      <!-- 新增上传组件：包裹头像并添加悬停蒙层 -->
+      <!-- 上传组件：包裹头像并添加悬停蒙层 -->
       <el-upload
         class="avatar-uploader"
         action="#"
@@ -211,7 +211,6 @@ const dormOptions = ref([
 </script>
 
 <style scoped>
-/* 保持原有样式不变 */
 .profile-container {
   max-width: 800px;
   margin: 20px auto;
@@ -232,7 +231,6 @@ const dormOptions = ref([
   text-align: center;
 }
 
-/* 新增上传组件样式 */
 .avatar-uploader {
   position: relative;
   display: inline-block;
