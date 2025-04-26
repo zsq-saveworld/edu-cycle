@@ -61,7 +61,16 @@
         </el-form-item>
         
         <!-- 折扣价 -->
-        <el-form-item label="折扣价">
+        <el-form-item 
+          label="折扣价" 
+          prop="discountPrice"
+          :rules="[
+            {
+              validator: validateDiscountPrice,
+              trigger: 'change'
+            }
+          ]"
+        >
           <el-input-number 
             v-model="form.discountPrice" 
             :min="0" 
@@ -116,9 +125,12 @@
 <script setup>
 import { ref, reactive, computed, onMounted } from 'vue'
 import { Plus } from '@element-plus/icons-vue'
-import { ElMessage } from 'element-plus'
+import { ElMessage, ElMessageBox } from 'element-plus'
 import axios from '@/utils/axios'
 import config from '@/config'
+
+// 表单引用
+const formRef = ref()
 
 // 表单数据
 const form = reactive({
@@ -209,14 +221,41 @@ const handleRemove = (file, files) => {
   form.images = files
 }
 
+// 验证折扣价
+const validateDiscountPrice = (rule, value, callback) => {
+  if (value === null || value === undefined || value === '') {
+    callback()
+  } else if (value > form.price) {
+    callback(new Error('折扣价不能大于原价'))
+  } else {
+    callback()
+  }
+}
+
 // 提交表单
 const submitForm = async () => {
-  if (fileList.value.length === 0) {
-    ElMessage.error('请上传至少一张图片')
-    return
-  }
-
   try {
+    // 验证表单
+    await formRef.value.validate()
+    
+    // 检查折扣价是否大于原价
+    if (form.discountPrice !== null && form.discountPrice > form.price) {
+      try {
+        await ElMessageBox.confirm(
+          '折扣价大于原价，确定要继续提交吗？',
+          '提示',
+          {
+            confirmButtonText: '确定',
+            cancelButtonText: '取消',
+            type: 'warning'
+          }
+        )
+      } catch (cancel) {
+        // 用户点击了取消，不提交表单
+        return
+      }
+    }
+
     const formData = new FormData()
     formData.append('goods', new Blob([JSON.stringify({
       category: form.category,
@@ -241,13 +280,18 @@ const submitForm = async () => {
     ElMessage.success('商品发布成功')
     resetForm()
   } catch (error) {
-    ElMessage.error('商品发布失败: ' + (error.response?.data?.message || error.message))
+    if (error.response?.status === 400) {
+      ElMessage.error('商品发布失败: ' + (error.response?.data?.message || error.message))
+    } else if (!error.message.includes('validation failed')) {
+      ElMessage.error('商品发布失败: ' + (error.response?.data?.message || error.message))
+    }
     console.error('发布商品错误:', error)
   }
 }
 
 // 重置表单
 const resetForm = () => {
+  formRef.value.resetFields()
   form.category = ''
   form.description = ''
   form.price = 0
