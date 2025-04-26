@@ -41,7 +41,7 @@
           <!-- 商品标题 -->
           <h1 class="goods-title">{{ goods.description }}</h1>
           
-          <!-- 价格区域 - 已修改 -->
+          <!-- 价格区域 -->
           <div class="price-section">
             <div class="current-price">
               <span class="price-label">当前价格</span>
@@ -122,7 +122,7 @@
               <div class="seller-meta">
                 <h3 class="seller-name">{{ sellerInfo.nickname || sellerInfo.username }}</h3>
                 <el-rate
-                  v-model="sellerRating"
+                  v-model="sellerInfo.rating"
                   disabled
                   show-score
                   text-color="#ff9900"
@@ -132,15 +132,15 @@
             </div>
             <div class="seller-stats">
               <div class="stat-item">
-                <span class="stat-value">98%</span>
+                <span class="stat-value">{{ sellerInfo.positiveFeedbackRate || 100 }}%</span>
                 <span class="stat-label">好评率</span>
               </div>
               <div class="stat-item">
-                <span class="stat-value">30天</span>
+                <span class="stat-value">{{ sellerInfo.avgShippingDays || 3 }}天</span>
                 <span class="stat-label">平均发货</span>
               </div>
               <div class="stat-item">
-                <span class="stat-value">128</span>
+                <span class="stat-value">{{ sellerInfo.completedOrders || 0 }}</span>
                 <span class="stat-label">成交数</span>
               </div>
             </div>
@@ -196,9 +196,13 @@ const sellerInfo = ref({
   avatar: defaultAvatar,
   nickname: '',
   username: '',
-  userId: null
+  userId: null,
+  // 新增字段
+  avgShippingDays: 3,
+  rating: 5.0,
+  completedOrders: 0,
+  positiveFeedbackRate: 100.00
 })
-const sellerRating = ref(4.8)
 const loading = ref(true)
 
 // 映射表
@@ -342,7 +346,12 @@ const fetchSellerInfo = async () => {
       nickname: sellerData.nickname || sellerData.username || '新用户',
       avatar: sellerData.avatar 
         ? `${config.BASE_URL}${sellerData.avatar}`
-        : defaultAvatar
+        : defaultAvatar,
+      // 新增字段
+      avgShippingDays: sellerData.avgShippingDays || 3,
+      rating: sellerData.rating || 5.0,
+      completedOrders: sellerData.completedOrders || 0,
+      positiveFeedbackRate: sellerData.positiveFeedbackRate || 100.00
     }
   } catch (error) {
     console.error('获取卖家信息失败:', error)
@@ -350,7 +359,12 @@ const fetchSellerInfo = async () => {
       userId: goods.value.userId,
       username: '未知卖家',
       nickname: '未知卖家',
-      avatar: defaultAvatar
+      avatar: defaultAvatar,
+      // 新增字段默认值
+      avgShippingDays: 3,
+      rating: 5.0,
+      completedOrders: 0,
+      positiveFeedbackRate: 100.00
     }
   }
 }
