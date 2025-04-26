@@ -41,21 +41,34 @@
           <!-- 商品标题 -->
           <h1 class="goods-title">{{ goods.description }}</h1>
           
-          <!-- 价格区域 -->
+          <!-- 价格区域 - 已修改 -->
           <div class="price-section">
             <div class="current-price">
               <span class="price-label">当前价格</span>
-              <span class="price-amount">¥{{ formatPrice(goods.discountPrice || goods.price) }}</span>
+              <span 
+                class="price-amount"
+                :class="{ 'free-price': isFree }"
+              >
+                {{ isFree ? '免费置换' : `¥${formatPrice(displayPrice)}` }}
+              </span>
               <el-tag 
-                v-if="goods.discountPrice"
+                v-if="showDiscountTag"
                 type="danger" 
                 effect="dark" 
                 class="discount-tag"
               >
-                {{ calculateDiscount(goods.price, goods.discountPrice) }}折
+                {{ discountRate }}折
+              </el-tag>
+              <el-tag 
+                v-else-if="isFree"
+                type="success" 
+                effect="dark" 
+                class="exchange-tag"
+              >
+                置换
               </el-tag>
             </div>
-            <del v-if="goods.discountPrice" class="original-price">
+            <del v-if="showOriginalPrice" class="original-price">
               ¥{{ formatPrice(goods.price) }}
             </del>
           </div>
@@ -212,6 +225,34 @@ const statusMap = {
 }
 
 // 计算属性
+const displayPrice = computed(() => {
+  return goods.value.hasOwnProperty('discountPrice') 
+    ? (goods.value.discountPrice ?? goods.value.price)
+    : goods.value.price
+})
+
+const isFree = computed(() => {
+  return displayPrice.value === 0
+})
+
+const hasDiscount = computed(() => {
+  return goods.value.hasOwnProperty('discountPrice') && 
+         goods.value.discountPrice !== null &&
+         goods.value.discountPrice < goods.value.price
+})
+
+const showDiscountTag = computed(() => {
+  return hasDiscount.value && !isFree.value
+})
+
+const showOriginalPrice = computed(() => {
+  return hasDiscount.value && !isFree.value
+})
+
+const discountRate = computed(() => {
+  return calculateDiscount(goods.value.price, goods.value.discountPrice)
+})
+
 const isOwner = computed(() => {
   return currentUserId.value && goods.value.userId && currentUserId.value === goods.value.userId
 })
@@ -227,7 +268,7 @@ const canPurchase = computed(() => {
 const purchaseBtnText = computed(() => {
   if (isOwner.value) return '不能购买自己的商品'
   if (!isOnSale.value) return '商品已下架'
-  return '立即购买'
+  return isFree.value ? '免费置换' : '立即购买'
 })
 
 // 方法定义
@@ -251,6 +292,7 @@ const formatPrice = (price) => {
 }
 
 const calculateDiscount = (original, discount) => {
+  if (!original || !discount || discount >= original) return 0
   return Math.round((discount / original) * 100) / 10
 }
 
@@ -262,7 +304,24 @@ const fetchGoodsDetail = async () => {
   try {
     loading.value = true
     const response = await axios.get(`${config.API_PREFIX}/goods/${route.params.id}`)
-    goods.value = response.data || response
+    const goodsData = response.data || response
+    
+    goods.value = {
+      goodsId: goodsData.goodsId || route.params.id,
+      description: goodsData.description || '无描述',
+      price: Number(goodsData.price) || 0,
+      discountPrice: goodsData.hasOwnProperty('discountPrice') 
+        ? Number(goodsData.discountPrice) 
+        : null,
+      category: goodsData.category || 'others',
+      condition: goodsData.condition || 'unknown',
+      status: goodsData.status || 'ON_SALE',
+      viewCount: goodsData.viewCount || 0,
+      createdAt: goodsData.createdAt || new Date().toISOString(),
+      images: goodsData.images || [],
+      userId: goodsData.userId || null
+    }
+    
     await fetchSellerInfo()
   } catch (error) {
     ElMessage.error('获取商品详情失败')
@@ -307,7 +366,11 @@ const handlePurchase = () => {
     return
   }
   
-  purchaseDialogRef.value.open(goods.value.goodsId, goods.value.discountPrice || goods.value.price)
+  purchaseDialogRef.value.open(
+    goods.value.goodsId, 
+    displayPrice.value,
+    isFree.value ? '置换' : '购买'
+  )
 }
 
 const onPurchaseSuccess = async () => {
@@ -401,10 +464,23 @@ onMounted(async () => {
   font-weight: 6px;
 }
 
+.free-price {
+  color: #67C23A;
+  font-size: 32px;
+  font-weight: bold;
+}
+
 .discount-tag {
   font-size: 16px;
   height: 32px;
   line-height: 30px;
+}
+
+.exchange-tag {
+  font-size: 16px;
+  height: 32px;
+  line-height: 30px;
+  background-color: #67C23A;
 }
 
 .original-price {
