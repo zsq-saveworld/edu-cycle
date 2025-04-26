@@ -154,6 +154,7 @@ import {
   User
 } from '@element-plus/icons-vue'
 import PurchaseDialog from '@/components/PurchaseDialog.vue'
+import config from '@/config'
 
 const purchaseDialogRef = ref()
 const route = useRoute()
@@ -232,7 +233,7 @@ const purchaseBtnText = computed(() => {
 // 方法定义
 const fetchCurrentUser = async () => {
   try {
-    const res = await axios.get('/api/user/info')
+    const res = await axios.get(`${config.API_PREFIX}/user/info`)
     currentUserId.value = res.data?.userId || res.data?.data?.userId || res?.userId
   } catch (error) {
     console.error('获取当前用户信息失败:', error)
@@ -242,7 +243,7 @@ const fetchCurrentUser = async () => {
 const getImageUrl = (path) => {
   if (!path) return defaultGoodsImage
   if (path.startsWith('http')) return path
-  return `http://localhost:8081/goods${path}`
+  return `${config.BASE_URL}/goods${path}`
 }
 
 const formatPrice = (price) => {
@@ -260,7 +261,7 @@ const formatTime = (time) => {
 const fetchGoodsDetail = async () => {
   try {
     loading.value = true
-    const response = await axios.get(`/api/goods/${route.params.id}`)
+    const response = await axios.get(`${config.API_PREFIX}/goods/${route.params.id}`)
     goods.value = response.data || response
     await fetchSellerInfo()
   } catch (error) {
@@ -273,7 +274,7 @@ const fetchGoodsDetail = async () => {
 
 const fetchSellerInfo = async () => {
   try {
-    const response = await axios.get(`/api/user/${goods.value.userId}`)
+    const response = await axios.get(`${config.API_PREFIX}/user/${goods.value.userId}`)
     const sellerData = response.data || response
     
     sellerInfo.value = {
@@ -281,7 +282,7 @@ const fetchSellerInfo = async () => {
       username: sellerData.username || '未知用户',
       nickname: sellerData.nickname || sellerData.username || '新用户',
       avatar: sellerData.avatar 
-        ? `http://localhost:8081${sellerData.avatar}`
+        ? `${config.BASE_URL}${sellerData.avatar}`
         : defaultAvatar
     }
   } catch (error) {

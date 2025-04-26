@@ -14,7 +14,7 @@
           <span class="user-name">
             <el-avatar 
   :size="32" 
-  :src="userInfo.avatar ? `http://localhost:8081${userInfo.avatar}` : '@/assets/user.png'"
+  :src="userInfo.avatar ? `${config.BASE_URL}${userInfo.avatar}` : '@/assets/user.png'"
  
 />
             <span class="name">
@@ -42,7 +42,7 @@ import { useRouter } from 'vue-router'
 import { Loading, Fold, Expand } from '@element-plus/icons-vue'
 import axios from '@/utils/axios'
 import { ElMessage } from 'element-plus'
-
+import config from '@/config'
 const router = useRouter()
 const emit = defineEmits(['toggle-sidebar'])
 

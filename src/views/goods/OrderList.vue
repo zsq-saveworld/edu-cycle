@@ -111,8 +111,7 @@ import {
   Picture,
   Loading
 } from '@element-plus/icons-vue'
-
-const BASE_URL = 'http://localhost:8081/goods'
+import config from '@/config'
 
 // 响应式数据
 const orderList = ref([])
@@ -147,7 +146,7 @@ const filteredOrders = computed(() => {
 
 // 方法定义
 const getGoodsImage = (goods) => {
-  return goods?.mainImage ? `${BASE_URL}${goods.mainImage}` : `${BASE_URL}/default-goods.png`
+  return goods?.mainImage ? `${config.BASE_URL}/goods${goods.mainImage}` : `${config.BASE_URL}/goods/default-goods.png`
 }
 
 const formatPrice = (price) => {
@@ -216,7 +215,7 @@ const confirmComplete = (order) => {
 
 const fetchUserInfo = async () => {
   try {
-    const res = await axios.get('/api/user/info')
+    const res = await axios.get(`${config.API_PREFIX}/user/info`)
     const userData = res.data?.data || res.data || res
     currentUserId.value = userData.userId
     
@@ -236,7 +235,7 @@ const fetchOrders = async () => {
     loading.value = true
     if (!currentUserId.value) await fetchUserInfo()
     
-    const response = await axios.get('/api/orders/my')
+    const response = await axios.get(`${config.API_PREFIX}/orders/my`)
     const responseData = response.data?.data || response.data || response
     
     orderList.value = Array.isArray(responseData) 
@@ -259,7 +258,7 @@ const fetchOrders = async () => {
 
 const handleComplete = async (orderId) => {
   try {
-    await axios.put(`/api/orders/complete/${orderId}`)
+    await axios.put(`${config.API_PREFIX}/orders/complete/${orderId}`)
     ElMessage.success('订单已完成')
     await fetchOrders()
   } catch (error) {

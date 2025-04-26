@@ -80,7 +80,7 @@ import { useRouter, useRoute } from 'vue-router'
 import { Search, Plus, Loading } from '@element-plus/icons-vue'
 import axios from '@/utils/axios'
 import { ElMessage } from 'element-plus'
-
+import config from '@/config'
 const router = useRouter()
 const route = useRoute() 
 // 常量定义
@@ -112,7 +112,7 @@ const displayName = computed(() => {
 const getFullImageUrl = (path) => {
   if (!path) return defaultAvatar
   if (path.startsWith('http')) return path
-  return `http://localhost:8081${path.startsWith('/') ? path : '/' + path}`
+  return `${config.BASE_URL}${path.startsWith('/') ? path : '/' + path}`
 }
 
 const fetchUserInfo = async () => {

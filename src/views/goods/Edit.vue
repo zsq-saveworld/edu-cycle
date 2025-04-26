@@ -164,6 +164,7 @@ import { Plus } from '@element-plus/icons-vue'
 import { ElMessage, ElMessageBox } from 'element-plus'
 import axios from '@/utils/axios'
 import { useRoute, useRouter } from 'vue-router'
+import config from '@/config'
 
 const route = useRoute()
 const router = useRouter()
@@ -218,7 +219,7 @@ const rules = reactive({
 const fetchGoodsDetail = async () => {
   try {
     loading.value = true
-    const response = await axios.get(`/api/goods/${route.params.id}`)
+    const response = await axios.get(`${config.API_PREFIX}/goods/${route.params.id}`)
     
     // 填充表单数据
     Object.assign(form, {
@@ -239,7 +240,7 @@ const fetchGoodsDetail = async () => {
       fileList.value = response.images.map((url, index) => ({
         uid: index,
         name: `image-${index}.jpg`,
-        url: `http://localhost:8081/goods${url}`
+        url: `${config.BASE_URL}/goods${url}`
       }))
     }
     
@@ -285,7 +286,7 @@ const submitForm = async () => {
       })
     }
     
-    await axios.put('/api/goods/update', formData, {
+    await axios.put(`${config.API_PREFIX}/goods/update`, formData, {
       headers: {
         'Content-Type': 'multipart/form-data'
       }
@@ -310,7 +311,7 @@ const handleSold = async () => {
       type: 'warning'
     })
     
-    await axios.put(`/api/goods/status/${form.goodsId}`, {
+    await axios.put(`${config.API_PREFIX}/goods/status/${form.goodsId}`, {
       status: 'SOLD'
     }, {
       headers: {

@@ -1,9 +1,9 @@
 import axios from 'axios'
 import { ElMessage, ElLoading } from 'element-plus'
-
+import config from '@/config'
 // 创建axios实例
 const instance = axios.create({
-  baseURL: 'http://localhost:8081', 
+  baseURL: `${config.BASE_URL}`, 
   timeout: 15000,
   withCredentials: true,
   headers: {

@@ -114,9 +114,9 @@ import cloth from '@/assets/cloth.png'
 import lun from '@/assets/lun.png'
 import lun2 from '@/assets/lun2.png'
 import lun3 from '@/assets/lun3.png'
-
+import config from '@/config'
 const router = useRouter()
-const BASE_URL = 'http://localhost:8081'
+const BASE_URL = config.BASE_URL
 
 // 当前激活的菜单项
 const activeIndex = ref('1')
@@ -241,7 +241,7 @@ const fetchRandomGoods = async () => {
   try {
     loadingRecommendations.value = true;
     
-    const { data } = await axios.get('/api/goods/random', {
+    const { data } = await axios.get('${config.API_PREFIX}/goods/random', {
       params: { count: 5 },
       transformResponse: [function (data) {
         return JSON.parse(data) 
@@ -266,7 +266,7 @@ const fetchRandomGoods = async () => {
     console.error('完整错误:', error);
     
     try {
-      const fallbackResponse = await fetch(`${BASE_URL}/api/goods/random?count=5`);
+      const fallbackResponse = await fetch(`${BASE_URL}${config.API_PREFIX}/goods/random?count=5`);
       const fallbackData = await fallbackResponse.json();
       recommendedGoods.value = Array.isArray(fallbackData) ? fallbackData : [];
     } catch (fallbackError) {

@@ -83,6 +83,7 @@ import HeaderComponent from '@/components/HeaderComponent.vue'
 import { ElMessage } from 'element-plus'
 import dayjs from 'dayjs'
 import axios from '@/utils/axios'
+import config from '@/config'
 
 const router = useRouter()
 const route = useRoute()
@@ -100,21 +101,22 @@ const conditionMap = {
   lightly_used: '轻微使用痕迹',
   used: '明显使用痕迹'
 }
+
 // 方法定义
 const getGoodsImageUrl = (item) => {
-  if (!item) return '/default-goods.png'
+  if (!item) return require('@/assets/default-goods.png')
   
   const imagePath = item.mainImage || (item.images && item.images[0])
   
-  if (!imagePath) return '/default-goods.png'
+  if (!imagePath) return require('@/assets/default-goods.png')
   if (imagePath.startsWith('http')) return imagePath
-  return `http://localhost:8081/goods/${imagePath.replace(/^\//, '')}`
+  return `${config.BASE_URL}/goods/${imagePath.replace(/^\//, '')}`
 }
 
 const handleImageError = (e, index) => {
   console.error(`图片加载失败: ${e.target.src}`)
   imageLoadErrors.value[index] = true
-  e.target.src = '/default-goods.png'
+  e.target.src = require('@/assets/default-goods.png')
 }
 
 const handleImageLoad = (index) => {
@@ -145,11 +147,17 @@ const fetchGoods = async () => {
       keyword: searchQuery.value || undefined
     }
 
-    const response = await axios.get('/api/goods/all', { params })
+    const response = await axios.get(`${config.API_PREFIX}/goods/all`, { params })
     
-    const rawData = Array.isArray(response) ? response : 
-                   Array.isArray(response.data) ? response.data : 
-                   []
+    // 更健壮的数据处理
+    let rawData = []
+    if (Array.isArray(response)) {
+      rawData = response
+    } else if (response && Array.isArray(response.data)) {
+      rawData = response.data
+    } else if (response && response.data && response.data.list) {
+      rawData = response.data.list
+    }
 
     goodsList.value = rawData.map((item, index) => ({
       goodsId: item.goodsId || index,
@@ -168,7 +176,7 @@ const fetchGoods = async () => {
     
   } catch (error) {
     console.error('获取商品列表失败:', error)
-    ElMessage.error('商品加载失败，请稍后重试')
+    ElMessage.error('商品加载失败: ' + (error.response?.data?.message || error.message || '未知错误'))
   } finally {
     loading.value = false
   }

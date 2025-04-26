@@ -13,7 +13,7 @@
         <!-- 原有头像展示 -->
         <el-avatar 
           :size="120" 
-          :src="userForm.avatar ? `http://localhost:8081${userForm.avatar}` : '@/assets/user.png'"  
+          :src="userForm.avatar ? `${config.BASE_URL}${userForm.avatar}` : '@/assets/user.png'"  
         />
         <!-- 新增上传提示蒙层 -->
         <div class="upload-mask">
@@ -99,7 +99,7 @@ import { ElMessage } from 'element-plus'
 import axios from '@/utils/axios'
 // 新增图标导入
 import { Camera } from '@element-plus/icons-vue'
-
+import config from '@/config'
 const userForm = ref({
   nickname: '',
   gender: 0,
@@ -154,7 +154,7 @@ const loadUserInfo = async () => {
       gender: userData.gender || 0,
       birthday: userData.birthday || '',
       bio: userData.bio || '',
-      dorm: userData.dorm || '北苑wu舍',
+      dorm: userData.dorm || '北苑一舍',
       avatar: userData.avatar || '@/assets/user.png'
     }
     

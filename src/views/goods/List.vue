@@ -29,11 +29,11 @@
         >
           <div class="image-container">
             <img 
-    :src="item.mainImage ? `http://localhost:8081/goods${item.mainImage}` : require('@/assets/default.jpg')"
-    class="goods-image"
-    @error="handleImageError"
-    @click.stop.prevent
-/>
+              :src="item.mainImage ? `${config.BASE_URL}/goods${item.mainImage}` : require('@/assets/default.jpg')"
+              class="goods-image"
+              @error="handleImageError"
+              @click.stop.prevent
+            />
             <div class="status-tag">
               <el-tag 
                 :type="statusTypeMap[item.status]"
@@ -91,6 +91,8 @@ import { useRouter } from 'vue-router'
 import axios from '@/utils/axios'
 import { ElMessage } from 'element-plus'
 import dayjs from 'dayjs'
+import config from '@/config'
+
 const dialogVisible = ref(false)
 const currentGoodsId = ref(null)
 const router = useRouter()
@@ -117,11 +119,11 @@ const fetchGoodsList = async () => {
   try {
     loading.value = true
     const params = filterStatus.value !== 'all' ? { status: filterStatus.value } : {}
-    const response = await axios.get('/api/goods/my', { params })
+    const response = await axios.get(`${config.API_PREFIX}/goods/my`, { params })
     
     goodsList.value = response.map(item => ({
       ...item,
-     main_image: item.images?.[0]?.image_url || ''
+      main_image: item.images?.[0]?.image_url || ''
     }))
   } catch (error) {
     ElMessage.error('获取商品列表失败')
@@ -163,7 +165,7 @@ const handleItemClick = (goodsId, status) => {
 }
 const handleRelist = async () => {
   try {
-    await axios.put(`/api/goods/status/${currentGoodsId.value}`, {
+    await axios.put(`${config.API_PREFIX}/goods/status/${currentGoodsId.value}`, {
       status: 'ON_SALE'
     })
     ElMessage.success('商品已重新上架')
@@ -178,7 +180,7 @@ const handleRelist = async () => {
 
 const handleDelete = async () => {
   try {
-    await axios.delete(`/api/goods/${currentGoodsId.value}`)
+    await axios.delete(`${config.API_PREFIX}/goods/${currentGoodsId.value}`)
     ElMessage.success('商品已删除')
     fetchGoodsList()
   } catch (error) {
