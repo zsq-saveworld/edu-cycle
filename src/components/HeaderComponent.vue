@@ -16,7 +16,7 @@
           <el-menu-item index="1">首页</el-menu-item>
           <el-menu-item index="2">二手市场</el-menu-item>
           <el-menu-item index="3">校园服务</el-menu-item>
-          <el-menu-item index="4">加入我们</el-menu-item>
+          <el-menu-item index="4">常见问题</el-menu-item>
         </el-menu>
       </div>
       
@@ -162,6 +162,7 @@ const handleSelect = (index) => {
   switch(index) {
     case '1': router.push('/'); break
     case '2': router.push('/market'); break
+    case '4': router.push('/faq'); break
     default: ElMessage.info('功能开发中，敬请期待！')
   }
 }

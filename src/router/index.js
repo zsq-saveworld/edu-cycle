@@ -14,6 +14,12 @@ const routes = [
     meta: { guestOnly: true }
   },
   {
+    path: '/faq',
+    name: 'FAQ',
+    component: () => import('@/views/FAQPage.vue'),
+    meta: { title: '常见问题' }
+  },
+  {
     path: '/',
     redirect: '/shopping'
   },
