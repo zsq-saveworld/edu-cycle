@@ -12,7 +12,7 @@ import org.springframework.web.servlet.config.annotation.WebMvcConfigurer;
 @Configuration
 public class CorsConfig implements WebMvcConfigurer {
     /**
-     * 添加跨域映射配置
+     * 跨域映射配置
      * 该方法配置了跨域请求的处理规则，使得指定来源的请求可以访问受保护的资源
      *
      * @param registry CorsRegistry对象，用于注册跨域映射
@@ -20,7 +20,7 @@ public class CorsConfig implements WebMvcConfigurer {
     @Override
     public void addCorsMappings(CorsRegistry registry) {
         registry.addMapping("/**") // 对所有路径启用跨域处理
-                .allowedOrigins("http://localhost:5173", "http://127.0.0.1:5173") // 添加多个允许来源
+                .allowedOrigins("http://localhost:5173", "http://127.0.0.1:5173")
                 .allowedMethods("*") // 允许所有方法
                 .allowedHeaders("*") // 允许所有头部
                 .exposedHeaders("Authorization") // 暴露授权头

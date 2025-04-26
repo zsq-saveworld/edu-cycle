@@ -1,5 +1,5 @@
 server:
-  port: 8081
+  port: 6982
 
 spring:
   datasource:
@@ -21,4 +21,4 @@ mybatis-plus:
   
 jwt:
   secret: dGhpcyBpcyBhIHNlY3JldCBrZXkgZm9yIGVkdWN5Y2xlIHByb2plY3Qh
-  expiration: 86400
+  expiration: 86400000

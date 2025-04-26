@@ -14,7 +14,6 @@ public class Goods {
 
     private Integer userId;
 
-    // 使用枚举类型
     private String category;
 
     private String description;

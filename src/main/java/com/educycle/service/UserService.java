@@ -10,11 +10,6 @@ public interface UserService {
 
     void updateUserInfo(String username, UserUpdateDTO dto);
 
-    /**
-     * 上传头像
-
-     */
-
     void updateAvatar(User user);
 
     User findByUserId(Integer userId);

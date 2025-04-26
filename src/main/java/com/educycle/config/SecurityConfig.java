@@ -70,7 +70,7 @@ public class SecurityConfig {
      */
     @Bean
     public PasswordEncoder passwordEncoder() {
-        return new BCryptPasswordEncoder();  // 使用BCrypt加密
+        return new BCryptPasswordEncoder();
     }
 
     /**
@@ -82,11 +82,11 @@ public class SecurityConfig {
     @Bean
     CorsConfigurationSource corsConfigurationSource() {
         CorsConfiguration config = new CorsConfiguration();
-        // 允许的前端地址（根据实际需要修改）
+        // 允许的前端地址
         config.setAllowedOrigins(Arrays.asList(
                 "http://localhost:5173",    // Vite默认前端地址
                 "http://127.0.0.1:5173",
-                "http://localhost:8080"     // 保留原有配置
+                "http://localhost:8080"
         ));
         // 允许所有HTTP方法（根据需求调整）
         config.setAllowedMethods(Arrays.asList("GET", "POST", "PUT", "DELETE", "OPTIONS"));

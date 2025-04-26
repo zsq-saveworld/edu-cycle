@@ -116,7 +116,7 @@ public class UserController {
             Path filePath = dirPath.resolve(newFilename);
             Files.copy(file.getInputStream(), filePath);
 
-            // 构建访问路径（根据实际部署调整）
+            // 构建访问路径
             String accessPath = "/uploads/" + newFilename;
 
             // 更新用户头像路径

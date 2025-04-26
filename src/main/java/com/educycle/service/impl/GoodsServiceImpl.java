@@ -30,7 +30,6 @@ public class GoodsServiceImpl implements GoodsService {
     @Autowired
     private UserService userService;
     private final String baseUploadDir = "src/assets/goods/";
-    // 原始方法改为调用新方法
     @Override
     public List<Goods> findByUsername(String username) {
         return findByUsernameAndStatus(username, null);
@@ -64,7 +63,7 @@ public class GoodsServiceImpl implements GoodsService {
         return goodsList;
     }
 
-    // 提取图片处理为独立方法
+    // 商品主图
     private void processGoodsImages(List<Goods> goodsList) {
         goodsList.forEach(goods -> {
             List<String> urls = goodsMapper.findImagesByGoodsId(goods.getGoodsId());
@@ -232,7 +231,6 @@ public class GoodsServiceImpl implements GoodsService {
     }
 
     // 验证状态转换是否合法
-    // GoodsServiceImpl.java
     private boolean isValidStatusTransition(String currentStatus, String newStatus) {
         Map<String, List<String>> allowedTransitions = Map.of(
                 "ON_SALE", List.of("TRADING", "SOLD"), // 下架即标记为已售出

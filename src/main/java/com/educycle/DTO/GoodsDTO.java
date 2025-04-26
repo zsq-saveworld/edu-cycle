@@ -9,7 +9,7 @@ import java.util.List;
 
 @Data
 public class GoodsDTO {
-    private Integer goodsId;  // 新增商品ID字段
+    private Integer goodsId;  // 商品ID字段
     private String category;
     private String description;
     private BigDecimal price;
