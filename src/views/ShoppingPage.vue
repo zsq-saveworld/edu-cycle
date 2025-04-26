@@ -37,6 +37,7 @@
             v-for="(news, index) in newsList" 
             :key="index" 
             class="news-item"
+            @click="handleNewsClick(news.id)"
           >
             <span :class="{ 'hot': news.hot }">{{ news.title }}</span>
             <span class="news-time">{{ news.time }}</span>
@@ -76,10 +77,10 @@
             
             <div class="goods-info">
               <div class="price-section">
-                <span class="current-price">¥{{ item.discountPrice || item.price }}</span>
-                <del v-if="item.discountPrice" class="original-price">¥{{ item.price }}</del>
+                <span class="current-price">¥{{ formatPrice(item.discountPrice ?? item.price) }}</span>
+                <del v-if="item.discountPrice !== undefined && item.discountPrice !== null" class="original-price">¥{{ formatPrice(item.price) }}</del>
               </div>
-              <div class="description">{{ item.description }}</div>
+              <div class="description">{{ item.description || '无描述' }}</div>
               <div class="meta-info">
                 <span>浏览 {{ item.viewCount || 0 }}</span>
                 <span>发布于 {{ formatTime(item.createdAt) }}</span>
@@ -98,11 +99,13 @@
 </template>
 
 <script setup>
-import { ref, computed, onMounted } from 'vue'
+import { ref, onMounted } from 'vue'
 import { useRouter } from 'vue-router'
 import HeaderComponent from '@/components/HeaderComponent.vue'
 import { ElMessage } from 'element-plus'
 import dayjs from 'dayjs'
+import axios from '@/utils/axios'
+import config from '@/config'
 
 // 商品分类图标导入
 import user from '@/assets/user.png'
@@ -114,7 +117,7 @@ import cloth from '@/assets/cloth.png'
 import lun from '@/assets/lun.png'
 import lun2 from '@/assets/lun2.png'
 import lun3 from '@/assets/lun3.png'
-import config from '@/config'
+
 const router = useRouter()
 const BASE_URL = config.BASE_URL
 
@@ -123,79 +126,31 @@ const activeIndex = ref('1')
 
 /* 首页数据 */
 const categories = ref([
-  { 
-    name: '数码产品', 
-    icon: photo,
-    id: 1 
-  },
-  { 
-    name: '个护美妆', 
-    icon: bag,
-    id: 2 
-  },
-  { 
-    name: '书籍潮玩', 
-    icon: book,
-    id: 3 
-  },
-  { 
-    name: '服饰潮鞋', 
-    icon: cloth,
-    id: 4 
-  },
-  { 
-    name: '其他产品', 
-    icon: menu,
-    id: 5 
-  }
+  { name: '数码产品', icon: photo, id: 1 },
+  { name: '个护美妆', icon: bag, id: 2 },
+  { name: '书籍潮玩', icon: book, id: 3 },
+  { name: '服饰潮鞋', icon: cloth, id: 4 },
+  { name: '其他产品', icon: menu, id: 5 }
 ])
 
 const carouselItems = ref([
-  { 
-    image: lun
-  },
-  { 
-    image: lun2
-  },
-  { 
-    image: lun3
-  }
+  { image: lun },
+  { image: lun2 },
+  { image: lun3 }
 ])
 
+// 校园特色新闻
 const newsList = ref([
-  { 
-    title: '【热销】服饰产品全场限时9折', 
-    time: '03-15', 
-    hot: true,
-    id: 1 
-  },
-  { 
-    title: '毕业季闲置交易活动开启', 
-    time: '03-10',
-    id: 2 
-  },
-  { 
-    title: '【公告】平台交易规则更新', 
-    time: '03-05',
-    id: 3 
-  },
-  { 
-    title: '【推荐】高性价比二手笔记本', 
-    time: '03-01', 
-    hot: true,
-    id: 4 
-  },
-  { 
-    title: '校园二手交易安全指南', 
-    time: '02-28',
-    id: 5 
-  },
-  { 
-    title: '新学期二手教材回收活动', 
-    time: '02-25',
-    id: 6 
-  }
+  { title: '【毕业季】学长二手物品大甩卖', time: '06-15', hot: true, id: 1 },
+  { title: '新学期教材置换活动火热进行中', time: '09-10', id: 2 },
+  { title: '校园跳蚤市场本周六在操场举行', time: '05-05', id: 3 },
+  { title: '【限时】宿舍神器特惠专场', time: '04-01', hot: true, id: 4 },
+  { title: '考研资料共享平台正式上线', time: '03-28', id: 5 },
+  { title: '校园文创作品征集活动', time: '03-25', id: 6 }
 ])
+
+const recommendedGoods = ref([])
+const loadingRecommendations = ref(false)
 
 const handleCategoryClick = (category) => {
   const categoryMap = {
@@ -214,6 +169,16 @@ const handleCategoryClick = (category) => {
   })
 }
 
+const handleNewsClick = (id) => {
+  if (id === 1) {
+    router.push({ path: '/market', query: { tag: 'graduation' } })
+  } else if (id === 2) {
+    router.push({ path: '/market', query: { category: 'book_toy' } })
+  } else if (id === 3) {
+    router.push('/events')
+  }
+}
+
 const handleImageError = (e) => {
   e.target.src = '/default-goods.png'
 }
@@ -228,8 +193,9 @@ const formatTime = (timeStr) => {
   }
 }
 
-const recommendedGoods = ref([])
-const loadingRecommendations = ref(false)
+const formatPrice = (price) => {
+  return Number(price || 0).toFixed(2)
+}
 
 const getImageUrl = (imgPath) => {
   if (!imgPath) return '/default-goods.png';
@@ -241,51 +207,44 @@ const fetchRandomGoods = async () => {
   try {
     loadingRecommendations.value = true;
     
-    const { data } = await axios.get('${config.API_PREFIX}/goods/random', {
-      params: { count: 5 },
-      transformResponse: [function (data) {
-        return JSON.parse(data) 
-      }]
+    const response = await axios.get(`${config.API_PREFIX}/goods/random`, {
+      params: { count: 5 }
     });
 
-    const goodsData = data.data || data;
+    // 兼容多种响应格式
+    const goodsData = response.data?.data || response.data || response;
     
     if (!Array.isArray(goodsData)) {
-      throw new Error(`数据格式错误，获取到: ${typeof goodsData}`);
+      throw new Error('获取的商品数据不是数组格式');
     }
 
     recommendedGoods.value = goodsData.map(item => ({
       ...item,
-      mainImage: getImageUrl(item.mainImage),
-      discountPrice: item.discountPrice ?? item.price,
-      price: item.price,
-      description: item.description || '无描述'
+      goodsId: item.goodsId || Math.random().toString(36).substr(2, 9),
+      price: Number(item.price) || 0,
+      discountPrice: item.discountPrice !== undefined ? Number(item.discountPrice) : undefined,
+      mainImage: getImageUrl(item.mainImage || (item.images?.[0])),
+      description: item.description || '无描述',
+      viewCount: item.viewCount || 0,
+      createdAt: item.createdAt || new Date().toISOString()
     }));
 
   } catch (error) {
-    console.error('完整错误:', error);
-    
-    try {
-      const fallbackResponse = await fetch(`${BASE_URL}${config.API_PREFIX}/goods/random?count=5`);
-      const fallbackData = await fallbackResponse.json();
-      recommendedGoods.value = Array.isArray(fallbackData) ? fallbackData : [];
-    } catch (fallbackError) {
-      recommendedGoods.value = [];
-      ElMessage.error('商品加载失败，请刷新重试');
-    }
-    
+    console.error('获取推荐商品失败:', error);
+    recommendedGoods.value = [];
+    ElMessage.error('推荐商品加载失败，请稍后重试');
   } finally {
     loadingRecommendations.value = false;
   }
 }
 
-onMounted(() => {
-  fetchRandomGoods()
-})
-
 const goToDetail = (goodsId) => {
   router.push(`/detail/${goodsId}`)
 }
+
+onMounted(() => {
+  fetchRandomGoods()
+})
 </script>
 
 <style scoped src="@/css/shopping.css"></style>

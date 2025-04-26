@@ -46,9 +46,14 @@
           
           <div class="goods-info">
             <div class="price-section">
-              <span class="current-price">¥{{ item.discountPrice || item.price }}</span>
-              <del v-if="item.discountPrice" class="original-price">¥{{ item.price }}</del>
-            </div>
+  <template v-if="item.discountPrice !== undefined">
+    <span class="current-price">¥{{ item.discountPrice }}</span>
+    <del v-if="item.discountPrice !== item.price" class="original-price">¥{{ item.price }}</del>
+  </template>
+  <template v-else>
+    <span class="current-price">¥{{ item.price }}</span>
+  </template>
+</div>
             <div class="description">{{ item.description }}</div>
             <div class="meta-info">
               <span>浏览 {{ item.viewCount || 0 }}</span>

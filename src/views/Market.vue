@@ -18,9 +18,9 @@
       <div class="goods-list">
         <transition name="fade" mode="out-in">
           <div v-if="!loading" key="content">
-            <div v-if="goodsList.length > 0" class="goods-grid">
+            <div v-if="normalizedGoodsList.length > 0" class="goods-grid">
               <div 
-                v-for="(item, index) in goodsList" 
+                v-for="(item, index) in normalizedGoodsList" 
                 :key="item.goodsId || index" 
                 class="goods-item"
                 @click="goToDetail(item.goodsId)"
@@ -41,8 +41,8 @@
                 
                 <div class="goods-info">
                   <div class="price-section">
-                    <span class="current-price">¥{{ formatPrice(item.discountPrice || item.price) }}</span>
-                    <del v-if="item.discountPrice" class="original-price">¥{{ formatPrice(item.price) }}</del>
+                    <span class="current-price">¥{{ formatPrice(item.displayPrice) }}</span>
+                    <del v-if="item.showOriginalPrice" class="original-price">¥{{ formatPrice(item.price) }}</del>
                   </div>
                   <div class="description">{{ item.description || '暂无描述' }}</div>
                   <div class="meta-info">
@@ -102,6 +102,17 @@ const conditionMap = {
   used: '明显使用痕迹'
 }
 
+// 计算属性 - 规范化商品数据
+const normalizedGoodsList = computed(() => {
+  return goodsList.value.map(item => ({
+    ...item,
+    // 显示价格逻辑：如果存在discountPrice（包括0），则显示discountPrice，否则显示原价
+    displayPrice: item.hasOwnProperty('discountPrice') ? item.discountPrice : item.price,
+    // 是否显示原价：只有当discountPrice存在时才显示原价（包括discountPrice为0的情况）
+    showOriginalPrice: item.hasOwnProperty('discountPrice')
+  }))
+})
+
 // 方法定义
 const getGoodsImageUrl = (item) => {
   if (!item) return require('@/assets/default-goods.png')
@@ -159,13 +170,15 @@ const fetchGoods = async () => {
       rawData = response.data.list
     }
 
+    // 规范化数据，明确处理discountPrice字段
     goodsList.value = rawData.map((item, index) => ({
       goodsId: item.goodsId || index,
       userId: item.userId || 0,
       category: item.category || 'others',
       description: item.description || '商品描述',
       price: Number(item.price) || 0,
-      discountPrice: item.discountPrice ? Number(item.discountPrice) : null,
+      // 明确处理discountPrice字段，null/undefined表示没有折扣价
+      discountPrice: item.hasOwnProperty('discountPrice') ? Number(item.discountPrice) : null,
       condition: item.condition || '未知',
       status: item.status || 'ON_SALE',
       viewCount: item.viewCount || 0,
