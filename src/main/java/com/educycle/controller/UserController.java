@@ -55,6 +55,10 @@ public class UserController {
         data.put("bio", user.getBio() != null ? user.getBio() : "");
         data.put("avatar", user.getAvatar() != null ? user.getAvatar() : "/default-avatar.png");
         data.put("dorm", user.getDorm() != null ? user.getDorm() : "");
+        data.put("avgShippingDays", user.getAvgShippingDays() != null ? user.getAvgShippingDays() : 3);
+        data.put("rating", user.getRating() != null ? user.getRating() : 5.0);
+        data.put("completedOrders", user.getCompletedOrders() != null ? user.getCompletedOrders() : 0);
+        data.put("positiveFeedbackRate", user.getPositiveFeedbackRate() != null ? user.getPositiveFeedbackRate() : 100.00);
         // 返回包含用户信息的成功响应
         return ResponseEntity.ok(Map.of(
                 "code", 200,

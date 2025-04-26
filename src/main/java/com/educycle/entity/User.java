@@ -22,4 +22,8 @@ public class User {
     private String dorm;
 
 // 自动生成getter/setter（使用Lombok的@Data）
+private Integer avgShippingDays;  // 平均发货时间(天)
+    private Double rating;            // 用户星级(1-5)
+    private Integer completedOrders;   // 成交数
+    private Double positiveFeedbackRate; // 好评率(%)
 }
