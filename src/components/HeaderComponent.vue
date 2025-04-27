@@ -15,7 +15,13 @@
         >
           <el-menu-item index="1">首页</el-menu-item>
           <el-menu-item index="2">二手市场</el-menu-item>
-          <el-menu-item index="3">校园服务</el-menu-item>
+          <el-menu-item index="3" class="campus-service-item">
+            <img 
+              src="@/assets/activity.png" 
+              alt="校园服务"
+              class="campus-service-icon"
+            />
+          </el-menu-item>
           <el-menu-item index="4">常见问题</el-menu-item>
         </el-menu>
       </div>
@@ -28,7 +34,7 @@
           @keyup.enter="handleSearch"
         >
           <template #append>
-            <el-button :icon="Search" @click="handleSearch" />
+            <el-button :icon="Search" @click="handleSearch" class="search-btn" />
           </template>
         </el-input>
       </div>
@@ -48,7 +54,7 @@
             <span class="user-name">
               <el-avatar 
                 :size="32" 
-                :src="userInfo.avatar ? getFullImageUrl(userInfo.avatar) : defaultAvatar"
+                :src="userInfo.avatar ? getFullImageUrl(userInfo.avatar) : '@/assets/default.jpg'"
               />
               <span class="name">
                 <el-icon v-if="isLoading" class="loading-icon"><Loading /></el-icon>
@@ -81,8 +87,10 @@ import { Search, Plus, Loading } from '@element-plus/icons-vue'
 import axios from '@/utils/axios'
 import { ElMessage } from 'element-plus'
 import config from '@/config'
+
 const router = useRouter()
 const route = useRoute() 
+
 // 常量定义
 const defaultAvatar = '@/assets/user.png'
 
