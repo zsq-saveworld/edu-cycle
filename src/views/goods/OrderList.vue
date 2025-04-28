@@ -60,7 +60,7 @@
                   <h4 class="goods-title">{{ order.goods?.description || '商品信息缺失' }}</h4>
                   <div class="goods-meta">
                     <span>分类: {{ getCategoryText(order.goods?.category) }}</span>
-                    <span>成色: {{ order.goods?.condition || '未知' }}</span>
+                    <span>成色: {{ conditionMap[order.goods?.condition] || '未知' }}</span>
                     <span v-if="!isSeller(order)">买家: {{ order.buyer?.nickname || '未知买家' }}</span>
                     <span v-if="isSeller(order)">卖家: {{ order.seller?.nickname || '未知卖家' }}</span>
                   </div>
@@ -118,7 +118,12 @@ const orderList = ref([])
 const loading = ref(true)
 const activeTab = ref('all')
 const currentUserId = ref(null)
-
+const conditionMap = {
+  new: '全新',
+  like_new: '几乎全新',
+  lightly_used: '轻微使用痕迹',
+  used: '明显使用痕迹'
+}
 // 分类映射
 const categoryMap = {
   digital: '数码产品',
