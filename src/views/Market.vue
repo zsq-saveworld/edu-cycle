@@ -115,11 +115,11 @@ const normalizedGoodsList = computed(() => {
 
 // 方法定义
 const getGoodsImageUrl = (item) => {
-  if (!item) return require('@/assets/default-goods.png')
+  if (!item) return require('@/assets/default.jpg')
   
   const imagePath = item.mainImage || (item.images && item.images[0])
   
-  if (!imagePath) return require('@/assets/default-goods.png')
+  if (!imagePath) return require('@/assets/default.jpg')
   if (imagePath.startsWith('http')) return imagePath
   return `${config.BASE_URL}/goods/${imagePath.replace(/^\//, '')}`
 }
@@ -127,7 +127,7 @@ const getGoodsImageUrl = (item) => {
 const handleImageError = (e, index) => {
   console.error(`图片加载失败: ${e.target.src}`)
   imageLoadErrors.value[index] = true
-  e.target.src = require('@/assets/default-goods.png')
+  e.target.src = require('@/assets/default.jpg')
 }
 
 const handleImageLoad = (index) => {

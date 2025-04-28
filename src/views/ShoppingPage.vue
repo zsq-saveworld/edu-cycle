@@ -198,7 +198,7 @@ const formatPrice = (price) => {
 }
 
 const getImageUrl = (imgPath) => {
-  if (!imgPath) return '/default-goods.png';
+  if (!imgPath) return '@/assets/default.jpg';
   if (imgPath.startsWith('http')) return imgPath;
   return `${BASE_URL}/goods/${imgPath.replace(/^\//, '')}`;
 }

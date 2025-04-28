@@ -18,7 +18,7 @@
           <el-menu-item index="3" class="campus-service-item">
             <img 
               src="@/assets/activity.png" 
-              alt="校园服务"
+              alt="活动"
               class="campus-service-icon"
             />
           </el-menu-item>
@@ -170,7 +170,9 @@ const handleSelect = (index) => {
   switch(index) {
     case '1': router.push('/'); break
     case '2': router.push('/market'); break
+    case '3': router.push('/exchange'); break
     case '4': router.push('/faq'); break
+    
     default: ElMessage.info('功能开发中，敬请期待！')
   }
 }

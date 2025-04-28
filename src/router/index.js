@@ -14,6 +14,11 @@ const routes = [
     meta: { guestOnly: true }
   },
   {
+    path: '/exchange',
+    name: 'Exchange',
+    component: () => import('@/views/ExchangeMarket.vue'),
+  },
+  {
     path: '/faq',
     name: 'FAQ',
     component: () => import('@/views/FAQPage.vue'),
