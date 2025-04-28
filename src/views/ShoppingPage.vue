@@ -31,19 +31,19 @@
       
       <!-- 右侧新闻公告 -->
       <div class="right-news">
-        <div class="news-title">校园快讯</div>
-        <ul class="news-list">
-          <li 
-            v-for="(news, index) in newsList" 
-            :key="index" 
-            class="news-item"
-            @click="handleNewsClick(news.id)"
-          >
-            <span :class="{ 'hot': news.hot }">{{ news.title }}</span>
-            <span class="news-time">{{ news.time }}</span>
-          </li>
-        </ul>
-      </div>
+  <div class="news-title">校园快讯</div>
+  <ul class="news-list">
+    <li 
+      v-for="(news, index) in newsList" 
+      :key="index" 
+      class="news-item"
+      @click="handleNewsClick(news.id)"
+    >
+      <span :class="{ 'hot': news.hot }">{{ news.title }}</span>
+      <span class="news-time">{{ news.time }}</span>
+    </li>
+  </ul>
+</div>
     </div>
 
     <!-- 猜你喜欢推荐区域 -->
@@ -141,12 +141,12 @@ const carouselItems = ref([
 
 // 校园特色新闻
 const newsList = ref([
-  { title: '【毕业季】学长二手物品大甩卖', time: '06-15', hot: true, id: 1 },
-  { title: '新学期教材置换活动火热进行中', time: '09-10', id: 2 },
-  { title: '校园跳蚤市场本周六在操场举行', time: '05-05', id: 3 },
-  { title: '【限时】宿舍神器特惠专场', time: '04-01', hot: true, id: 4 },
-  { title: '考研资料共享平台正式上线', time: '03-28', id: 5 },
-  { title: '校园文创作品征集活动', time: '03-25', id: 6 }
+  { title: '二手收音机、单词书置换专场', time: '04-15', hot: true, id: 'radio' },
+  { title: '学长学姐二手教材/笔记大放送', time: '04-10', hot: true, id: 'kaoyan' },
+  { title: '带不走的青春，留给学弟学妹', time: '04-05', id: 'graduation' },
+  { title: '校园跳蚤市场本周六在操场举行', time: '04-03', id: 'market' },
+  { title: '【限时特惠】宿舍神器毕业清仓', time: '04-01', id: 'dorm' },
+  { title: '校园文创作品征集活动', time: '03-28', id: 'culture' }
 ])
 
 const recommendedGoods = ref([])
@@ -170,13 +170,13 @@ const handleCategoryClick = (category) => {
 }
 
 const handleNewsClick = (id) => {
-  if (id === 1) {
-    router.push({ path: '/market', query: { tag: 'graduation' } })
-  } else if (id === 2) {
-    router.push({ path: '/market', query: { category: 'book_toy' } })
-  } else if (id === 3) {
-    router.push('/events')
-  }
+  router.push({ 
+    path: '/announcement', 
+    query: { 
+      id,
+      from: 'home'
+    } 
+  })
 }
 
 const handleImageError = (e) => {
