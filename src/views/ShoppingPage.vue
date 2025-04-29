@@ -180,7 +180,7 @@ const handleNewsClick = (id) => {
 }
 
 const handleImageError = (e) => {
-  e.target.src = '/default-goods.png'
+  e.target.src = '@/assets/default.jpg'
 }
 
 const formatTime = (timeStr) => {
