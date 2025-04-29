@@ -48,7 +48,7 @@
 
     <!-- 新增的底部轮播图模块 -->
     <div class="bottom-carousel-container">
-      <el-carousel :interval="4000" height="200px">
+      <el-carousel :interval="4000" height="400px"> <!-- 这里可以调整高度 -->
         <el-carousel-item v-for="(item, index) in bottomCarouselItems" :key="index">
           <img :src="item.image" class="bottom-carousel-image" />
         </el-carousel-item>
