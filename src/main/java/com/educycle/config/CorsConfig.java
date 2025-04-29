@@ -20,7 +20,7 @@ public class CorsConfig implements WebMvcConfigurer {
     @Override
     public void addCorsMappings(CorsRegistry registry) {
         registry.addMapping("/**") // 对所有路径启用跨域处理
-                .allowedOrigins("http://localhost:5173", "http://127.0.0.1:5173")
+                .allowedOrigins("http://localhost:5173", "http://127.0.0.1:5173","http://123.249.29.130:5173","http://123.249.29.130:80","http://123.249.29.130")
                 .allowedMethods("*") // 允许所有方法
                 .allowedHeaders("*") // 允许所有头部
                 .exposedHeaders("Authorization") // 暴露授权头
