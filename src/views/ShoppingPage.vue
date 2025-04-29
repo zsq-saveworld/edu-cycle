@@ -31,19 +31,28 @@
       
       <!-- 右侧新闻公告 -->
       <div class="right-news">
-  <div class="news-title">校园快讯</div>
-  <ul class="news-list">
-    <li 
-      v-for="(news, index) in newsList" 
-      :key="index" 
-      class="news-item"
-      @click="handleNewsClick(news.id)"
-    >
-      <span :class="{ 'hot': news.hot }">{{ news.title }}</span>
-      <span class="news-time">{{ news.time }}</span>
-    </li>
-  </ul>
-</div>
+        <div class="news-title">校园快讯</div>
+        <ul class="news-list">
+          <li 
+            v-for="(news, index) in newsList" 
+            :key="index" 
+            class="news-item"
+            @click="handleNewsClick(news.id)"
+          >
+            <span :class="{ 'hot': news.hot }">{{ news.title }}</span>
+            <span class="news-time">{{ news.time }}</span>
+          </li>
+        </ul>
+      </div>
+    </div>
+
+    <!-- 新增的底部轮播图模块 -->
+    <div class="bottom-carousel-container">
+      <el-carousel :interval="4000" height="200px">
+        <el-carousel-item v-for="(item, index) in bottomCarouselItems" :key="index">
+          <img :src="item.image" class="bottom-carousel-image" />
+        </el-carousel-item>
+      </el-carousel>
     </div>
 
     <!-- 猜你喜欢推荐区域 -->
@@ -117,6 +126,9 @@ import cloth from '@/assets/cloth.png'
 import lun from '@/assets/lun.png'
 import lun2 from '@/assets/lun2.png'
 import lun3 from '@/assets/lun3.png'
+import lun4 from '@/assets/lun4.png'
+import lun5 from '@/assets/lun5.png'
+import lun6 from '@/assets/lun6.png'
 
 const router = useRouter()
 const BASE_URL = config.BASE_URL
@@ -137,6 +149,13 @@ const carouselItems = ref([
   { image: lun },
   { image: lun2 },
   { image: lun3 }
+])
+
+// 新增的底部轮播图数据
+const bottomCarouselItems = ref([
+  { image: lun4 },
+  { image: lun5 },
+  { image: lun6 }
 ])
 
 // 校园特色新闻
