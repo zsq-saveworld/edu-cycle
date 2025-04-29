@@ -1,7 +1,7 @@
 <template>
   <div class="exchange-container">
-    <!-- 顶部标语区 -->
-    <div class="exchange-banner">
+    <!-- 顶部标语区 - 修改为图片背景 -->
+    <div class="exchange-banner" :style="bannerStyle">
       <div class="banner-content">
         <el-button 
           type="primary" 
@@ -155,6 +155,7 @@ import { ElMessage } from 'element-plus'
 import dayjs from 'dayjs'
 import axios from '@/utils/axios'
 import config from '@/config'
+import lun5 from '@/assets/lun5.png' // 导入背景图片
 
 const router = useRouter()
 
@@ -168,6 +169,13 @@ const exchangeList = computed(() => {
     .filter(item => item.category === 'activity')
     .sort((a, b) => (b.viewCount || 0) - (a.viewCount || 0))
 })
+
+// 添加背景图片样式
+const bannerStyle = computed(() => ({
+  background: `url(${lun5}) no-repeat center center`,
+  backgroundSize: 'cover',
+  position: 'relative'
+}))
 
 // 方法定义
 const getGoodsImageUrl = (item) => {
@@ -253,13 +261,25 @@ onMounted(() => {
 }
 
 .exchange-banner {
+  background-position: center 20% !important;
   position: relative;
   padding: 40px 0;
   margin-bottom: 20px;
-  background: linear-gradient(135deg, #ff6b6b 0%, #ff8e8e 100%);
   border-radius: 16px;
   overflow: hidden;
-  box-shadow: 0 10px 20px rgba(255, 107, 107, 0.3);
+  box-shadow: 0 10px 20px rgba(0, 0, 0, 0.2);
+}
+
+/* 添加半透明遮罩增强文字可读性 */
+.exchange-banner::before {
+  content: '';
+  position: absolute;
+  top: 0;
+  left: 0;
+  width: 100%;
+  height: 100%;
+  background: rgba(0, 0, 0, 0.1);
+  z-index: 1;
 }
 
 .banner-content {
@@ -284,13 +304,13 @@ onMounted(() => {
 .slogan-container {
   flex: 1;
   color: #fff;
+  text-shadow: 0 2px 4px rgba(0, 0, 0, 0.5);
 }
 
 .main-slogan {
   font-size: 32px;
   font-weight: bold;
   margin-bottom: 10px;
-  text-shadow: 0 2px 4px rgba(0,0,0,0.1);
 }
 
 .sub-slogan {
