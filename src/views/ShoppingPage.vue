@@ -180,7 +180,8 @@ const handleNewsClick = (id) => {
 }
 
 const handleImageError = (e) => {
-  e.target.src = '@/assets/default.jpg'
+  e.target.src = require('@/assets/default.jpg'); // 使用require确保路径正确
+  e.target.onerror = null;
 }
 
 const formatTime = (timeStr) => {

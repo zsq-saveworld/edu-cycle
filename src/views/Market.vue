@@ -128,6 +128,7 @@ const handleImageError = (e, index) => {
   console.error(`图片加载失败: ${e.target.src}`)
   imageLoadErrors.value[index] = true
   e.target.src = require('@/assets/default.jpg')
+  e.target.onerror = null;
 }
 
 const handleImageLoad = (index) => {
