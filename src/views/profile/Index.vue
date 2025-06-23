@@ -13,7 +13,7 @@
         <!-- 原有头像展示 -->
         <el-avatar 
           :size="120" 
-          :src="userForm.avatar ? `${config.BASE_URL}${userForm.avatar}` : '@/assets/user.png'"  
+          :src="userForm.avatar ? getAvatarUrl(userForm.avatar) : '@/assets/user.png'"  
         />
         <!-- 新增上传提示蒙层 -->
         <div class="upload-mask">
@@ -100,6 +100,16 @@ import axios from '@/utils/axios'
 // 新增图标导入
 import { Camera } from '@element-plus/icons-vue'
 import config from '@/config'
+
+// 修改头像URL处理方法
+const getAvatarUrl = (path) => {
+  if (!path) return '@/assets/user.png'
+  if (path.startsWith('http')) return path
+  // 规范化路径：移除开头的斜杠
+  const normalizedPath = path.replace(/^\//, '')
+  return `${config.OSS_BASE_URL}/${normalizedPath}`
+}
+
 const userForm = ref({
   nickname: '',
   gender: 0,

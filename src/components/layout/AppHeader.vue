@@ -13,10 +13,9 @@
         <el-dropdown>
           <span class="user-name">
             <el-avatar 
-  :size="32" 
-  :src="userInfo.avatar ? `${config.BASE_URL}${userInfo.avatar}` : '@/assets/user.png'"
- 
-/>
+              :size="32" 
+              :src="userInfo.avatar ? getAvatarUrl(userInfo.avatar) : '@/assets/user.png'"
+            />
             <span class="name">
               <el-icon v-if="isLoading" class="loading-icon"><Loading /></el-icon>
               {{ displayName }}
@@ -45,6 +44,16 @@ import { ElMessage } from 'element-plus'
 import config from '@/config'
 const router = useRouter()
 const emit = defineEmits(['toggle-sidebar'])
+
+// 修改头像URL处理方法
+const getAvatarUrl = (path) => {
+  if (!path) return '@/assets/user.png'
+  if (path.startsWith('http')) return path
+  // 规范化路径：移除开头的斜杠
+  const normalizedPath = path.replace(/^\//, '')
+  // 修改：移除路径中的"avatar/"
+  return `${config.OSS_BASE_URL}/${normalizedPath}`
+}
 
 // 用户信息状态
 const userInfo = ref({

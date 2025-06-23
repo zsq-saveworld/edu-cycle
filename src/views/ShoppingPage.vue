@@ -198,10 +198,14 @@ const formatPrice = (price) => {
   return Number(price || 0).toFixed(2)
 }
 
+// 修改图片URL获取方法
 const getImageUrl = (imgPath) => {
-  if (!imgPath) return '@/assets/default.jpg';
-  if (imgPath.startsWith('http')) return imgPath;
-  return `${BASE_URL}/goods/${imgPath.replace(/^\//, '')}`;
+  if (!imgPath) return '@/assets/default.jpg'
+  if (imgPath.startsWith('http')) return imgPath
+  
+  // 规范化路径：移除开头的斜杠
+  const normalizedPath = imgPath.replace(/^\//, '')
+  return `${config.OSS_BASE_URL}/goods/${normalizedPath}`
 }
 
 const fetchRandomGoods = async () => {

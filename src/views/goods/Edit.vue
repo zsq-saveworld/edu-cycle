@@ -235,13 +235,25 @@ const fetchGoodsDetail = async () => {
     // 保存原始数据
     goodsData.value = response
     
-    // 处理图片
+    // 处理图片 - 添加路径规范化
     if (response.images && response.images.length > 0) {
-      fileList.value = response.images.map((url, index) => ({
-        uid: index,
-        name: `image-${index}.jpg`,
-        url: `${config.BASE_URL}/goods${url}`
-      }))
+      fileList.value = response.images.map((path, index) => {
+        // 如果路径已经是完整URL，直接使用
+        if (path.startsWith('http')) {
+          return {
+            uid: index,
+            name: `image-${index}.jpg`,
+            url: path
+          }
+        }
+        // 否则规范化路径并拼接OSS基础URL
+        const normalizedPath = path.replace(/^\//, '')
+        return {
+          uid: index,
+          name: `image-${index}.jpg`,
+          url: `${config.OSS_BASE_URL}/goods/${normalizedPath}`
+        }
+      })
     }
     
   } catch (error) {

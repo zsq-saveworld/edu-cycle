@@ -118,10 +118,12 @@ const getGoodsImageUrl = (item) => {
   if (!item) return require('@/assets/default.jpg')
   
   const imagePath = item.mainImage || (item.images && item.images[0])
-  
   if (!imagePath) return require('@/assets/default.jpg')
   if (imagePath.startsWith('http')) return imagePath
-  return `${config.BASE_URL}/goods/${imagePath.replace(/^\//, '')}`
+  
+  // 规范化路径：移除开头的斜杠
+  const normalizedPath = imagePath.replace(/^\//, '')
+  return `${config.OSS_BASE_URL}/goods/${normalizedPath}`
 }
 
 const handleImageError = (e, index) => {

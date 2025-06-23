@@ -29,7 +29,7 @@
         >
           <div class="image-container">
             <img 
-              :src="item.mainImage ? `${config.BASE_URL}/goods${item.mainImage}` : require('@/assets/default.jpg')"
+              :src="item.mainImage ? getGoodsImage(item.mainImage) : require('@/assets/default.jpg')"
               class="goods-image"
               @error="handleImageError"
               @click.stop.prevent
@@ -147,6 +147,16 @@ const formatTime = (timeStr) => {
   } catch {
     return '未知时间'
   }
+}
+
+// 添加路径规范化函数
+const getGoodsImage = (path) => {
+  if (!path) return require('@/assets/default.jpg')
+  if (path.startsWith('http')) return path
+  
+  // 规范化路径：移除开头的斜杠
+  const normalizedPath = path.replace(/^\//, '')
+  return `${config.OSS_BASE_URL}/goods/${normalizedPath}`
 }
 
 // 图片加载失败处理

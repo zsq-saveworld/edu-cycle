@@ -92,7 +92,7 @@ const router = useRouter()
 const route = useRoute() 
 
 // 常量定义
-const defaultAvatar = '@/assets/user.png'
+const defaultAvatar = '@/assets/default.jpg'
 
 // 响应式数据
 const isLoggedIn = ref(false)
@@ -116,11 +116,13 @@ const displayName = computed(() => {
   return userInfo.value.nickname || userInfo.value.username || '未知用户'
 })
 
-// 方法定义
+// 修改头像URL处理方法
 const getFullImageUrl = (path) => {
   if (!path) return defaultAvatar
   if (path.startsWith('http')) return path
-  return `${config.BASE_URL}${path.startsWith('/') ? path : '/' + path}`
+  // 规范化路径：移除开头的斜杠
+  const normalizedPath = path.replace(/^\//, '')
+  return `${config.OSS_BASE_URL}/${normalizedPath}`
 }
 
 const fetchUserInfo = async () => {

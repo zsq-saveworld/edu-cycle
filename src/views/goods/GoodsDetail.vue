@@ -175,7 +175,6 @@ const router = useRouter()
 
 // 常量定义
 const defaultAvatar = '@/assets/user.png'
-const defaultGoodsImage = '/default-goods.png'
 
 // 响应式数据
 const currentUserId = ref(null)
@@ -288,7 +287,10 @@ const fetchCurrentUser = async () => {
 const getImageUrl = (path) => {
   if (!path) return defaultGoodsImage
   if (path.startsWith('http')) return path
-  return `${config.BASE_URL}/goods${path}`
+  
+  // 规范化路径：移除开头的斜杠
+  const normalizedPath = path.replace(/^\//, '')
+  return `${config.OSS_BASE_URL}/goods/${normalizedPath}`
 }
 
 const formatPrice = (price) => {

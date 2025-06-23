@@ -151,7 +151,13 @@ const filteredOrders = computed(() => {
 
 // 方法定义
 const getGoodsImage = (goods) => {
-  return goods?.mainImage ? `${config.BASE_URL}/goods${goods.mainImage}` : `${config.BASE_URL}/goods/default-goods.png`
+  if (!goods?.mainImage) {
+    return `${config.OSS_BASE_URL}/goods/default-goods.png`
+  }
+  
+  // 规范化路径：移除开头的斜杠
+  const normalizedPath = goods.mainImage.replace(/^\//, '')
+  return `${config.OSS_BASE_URL}/goods/${normalizedPath}`
 }
 
 const formatPrice = (price) => {
