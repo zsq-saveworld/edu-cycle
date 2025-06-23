@@ -23,3 +23,11 @@ mybatis-plus:
 jwt:
   secret: dGhpcyBpcyBhIHNlY3JldCBrZXkgZm9yIGVkdWN5Y2xlIHByb2plY3Qh
   expiration: 86400000
+
+# 新增OSS配置
+oss:
+  endpoint: oss-cn-beijing.aliyuncs.com  # 北京区域endpoint
+  bucket: edu-cycle  # bucket名称
+  access-key-id: LTAI5tR41GwwuzkpAC34oXZ6  # AccessKey ID
+  access-key-secret: WO6hBEMeuFEEjLwricspYUH9iYKPpX  # AccessKey Secret
+  base-url: https://edu-cycle.oss-cn-beijing.aliyuncs.com/  # 基础访问URL

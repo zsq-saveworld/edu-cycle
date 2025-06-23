@@ -8,8 +8,12 @@ import com.educycle.entity.User;
 import com.educycle.mapper.GoodsMapper;
 import com.educycle.service.GoodsService;
 import com.educycle.service.UserService;
+import com.aliyun.oss.OSS;
+import com.aliyun.oss.OSSClientBuilder;
+import com.aliyun.oss.model.PutObjectRequest;
 import org.apache.commons.io.FilenameUtils;
 import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.beans.factory.annotation.Value;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 import org.springframework.util.StringUtils;
@@ -29,7 +33,23 @@ public class GoodsServiceImpl implements GoodsService {
     private GoodsMapper goodsMapper;
     @Autowired
     private UserService userService;
-    private final String baseUploadDir = "src/assets/goods/";
+    
+    // 注入OSS配置
+    @Value("${oss.endpoint}")
+    private String endpoint;
+    
+    @Value("${oss.access-key-id}")
+    private String accessKeyId;
+    
+    @Value("${oss.access-key-secret}")
+    private String accessKeySecret;
+    
+    @Value("${oss.bucket}")
+    private String bucket;
+    
+    @Value("${oss.base-url}")
+    private String baseUrl;
+
     @Override
     public List<Goods> findByUsername(String username) {
         return findByUsernameAndStatus(username, null);
@@ -143,24 +163,45 @@ public class GoodsServiceImpl implements GoodsService {
 
 
     private void saveGoodsImages(Integer goodsId, String category, List<MultipartFile> images) {
+        // 删除旧图片（数据库记录）
+        goodsMapper.deleteImagesByGoodsId(goodsId);
+        
+        if (images == null || images.isEmpty()) {
+            return;
+        }
+        
+        // 创建OSS客户端实例
+        OSS ossClient = new OSSClientBuilder().build(endpoint, accessKeyId, accessKeySecret);
+        
         try {
-            String categoryDir = baseUploadDir + category.toLowerCase() + "/";
-            Path dirPath = Paths.get(categoryDir);
-            Files.createDirectories(dirPath);
-
-            // 删除旧图片
-            goodsMapper.deleteImagesByGoodsId(goodsId);
-
-            // 保存新图片
             for (MultipartFile file : images) {
+                if (file.isEmpty()) {
+                    continue;
+                }
+                
+                // 获取文件扩展名
                 String ext = FilenameUtils.getExtension(file.getOriginalFilename());
-                String filename = UUID.randomUUID() + "." + ext; // 生成随机文件名
-                Path filePath = dirPath.resolve(filename);
-                Files.copy(file.getInputStream(), filePath);
-                goodsMapper.insertGoodsImage(goodsId, "/" + category + "/" + filename);
+                // 生成随机文件名
+                String filename = UUID.randomUUID() + "." + ext;
+                // 构建OSS对象名称: 分类目录/文件名
+                String objectName = "goods/" + category.toLowerCase() + "/" + filename;
+                
+                // 上传文件到OSS
+                PutObjectRequest putObjectRequest = new PutObjectRequest(bucket, objectName, file.getInputStream());
+                ossClient.putObject(putObjectRequest);
+                
+                // 构建完整的图片URL
+                String imageUrl = baseUrl + objectName;
+                // 保存图片URL到数据库
+                goodsMapper.insertGoodsImage(goodsId, imageUrl);
             }
         } catch (IOException e) {
-            throw new RuntimeException("图片保存失败", e);
+            throw new RuntimeException("图片上传到OSS失败", e);
+        } finally {
+            // 关闭OSS客户端
+            if (ossClient != null) {
+                ossClient.shutdown();
+            }
         }
     }
 

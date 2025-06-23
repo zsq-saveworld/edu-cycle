@@ -4,6 +4,7 @@ import com.educycle.DTO.UserUpdateDTO;
 import com.educycle.entity.User;
 import com.educycle.service.UserService;
 import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.beans.factory.annotation.Value;
 import org.springframework.http.ResponseEntity;
 import org.springframework.security.core.Authentication;
 import org.springframework.security.core.context.SecurityContextHolder;
@@ -11,20 +12,38 @@ import org.springframework.web.bind.annotation.*;
 
 import java.time.LocalDateTime;
 import java.util.HashMap;
+
 import java.util.Map;
-import org.springframework.web.multipart.MultipartFile;
-import java.nio.file.Files;
-import java.nio.file.Path;
-import java.nio.file.Paths;
 import java.util.UUID;
+import com.aliyun.oss.OSS;
+import com.aliyun.oss.OSSClientBuilder;
+import com.aliyun.oss.model.PutObjectRequest;
+import org.apache.commons.io.FilenameUtils;
+import org.springframework.web.multipart.MultipartFile;
+
 // 用户控制器，处理与用户相关的API请求
 @RestController
 @RequestMapping("/api/user")
 public class UserController {
 
-    // 自动注入用户服务，用于处理用户相关的业务逻辑
     @Autowired
     private UserService userService;
+    
+    // 添加OSS配置参数注入
+    @Value("${oss.endpoint}")
+    private String endpoint;
+    
+    @Value("${oss.access-key-id}")
+    private String accessKeyId;
+    
+    @Value("${oss.access-key-secret}")
+    private String accessKeySecret;
+    
+    @Value("${oss.bucket}")
+    private String bucket;
+    
+    @Value("${oss.base-url}")
+    private String baseUrl;
 
     // 获取当前用户信息的接口
     // 该方法通过Spring Security获取当前认证用户的信息，并从数据库中检索用户详情
@@ -94,40 +113,47 @@ public class UserController {
     }
 
     /**
-     * 头像上传功能
+     * 头像上传功能（修改为OSS存储）
      * @param file
      * @return
      */
     @PostMapping("/avatar")
     public ResponseEntity<?> uploadAvatar(@RequestParam("avatar") MultipartFile file) {
+        OSS ossClient = null;
         try {
             // 获取当前用户
             String username = SecurityContextHolder.getContext().getAuthentication().getName();
             User user = userService.findByUsername(username);
+            if (user == null) {
+                return ResponseEntity.status(404).body(Map.of("code", 404, "message", "用户不存在"));
+            }
 
-            String uploadDir = "src/assets/uploads/";
-            Path dirPath = Paths.get(uploadDir);
-            if (!Files.exists(dirPath)) {
-                Files.createDirectories(dirPath);
+            if (file.isEmpty()) {
+                return ResponseEntity.badRequest().body(Map.of("code", 400, "message", "文件为空"));
             }
 
             // 生成唯一文件名
             String originalFilename = file.getOriginalFilename();
-            String fileExtension = originalFilename.substring(originalFilename.lastIndexOf("."));
-            String newFilename = UUID.randomUUID() + fileExtension;
+            String fileExtension = FilenameUtils.getExtension(originalFilename);
+            String newFilename = UUID.randomUUID() + "." + fileExtension;
+            
+            // 构建OSS对象名称: uploads/文件名
+            String objectName = "uploads/" + newFilename;
 
-            // 保存文件
-            Path filePath = dirPath.resolve(newFilename);
-            Files.copy(file.getInputStream(), filePath);
-
-            // 构建访问路径
-            String accessPath = "/uploads/" + newFilename;
+            // 创建OSS客户端实例
+            ossClient = new OSSClientBuilder().build(endpoint, accessKeyId, accessKeySecret);
+            
+            // 上传文件到OSS
+            PutObjectRequest putObjectRequest = new PutObjectRequest(bucket, objectName, file.getInputStream());
+            ossClient.putObject(putObjectRequest);
+            
+            // 构建完整的图片URL
+            String accessPath = baseUrl + objectName;
 
             // 更新用户头像路径
             user.setAvatar(accessPath);
             userService.updateAvatar(user);
-            System.out.println("当前工作目录：" + System.getProperty("user.dir"));
-            System.out.println("目标存储路径：" + dirPath.toAbsolutePath());
+
             return ResponseEntity.ok(Map.of(
                     "code", 200,
                     "message", "头像上传成功",
@@ -138,6 +164,11 @@ public class UserController {
                     "code", 500,
                     "message", "文件上传失败: " + e.getMessage()
             ));
+        } finally {
+            // 关闭OSS客户端
+            if (ossClient != null) {
+                ossClient.shutdown();
+            }
         }
     }
     @GetMapping("/{userId}")
