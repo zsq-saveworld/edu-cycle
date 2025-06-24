@@ -2,7 +2,7 @@
   <div class="login-container">
     <!-- 左侧图片区域 (70%) -->
     <div class="login-image">
-      <img src="/src/assets/cs.jpg" alt="背景图" class="bg-image" />
+      <img src="/src/assets/BG.jpg" alt="背景图" class="bg-image" />
     </div>
     
     <!-- 右侧登录表单区域 (30%) -->

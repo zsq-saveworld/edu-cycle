@@ -109,7 +109,7 @@ import config from '@/config'
 
 // 商品分类图标导入
 import user from '@/assets/user.png'
-import bag from '@/assets/Shopping Bag.png'
+import COS from '@/assets/Beauty makeup.png'
 import book from '@/assets/book.png'
 import menu from '@/assets/Menu Square.png'
 import photo from '@/assets/photo.png'
@@ -127,7 +127,7 @@ const activeIndex = ref('1')
 /* 首页数据 */
 const categories = ref([
   { name: '数码产品', icon: photo, id: 1 },
-  { name: '个护美妆', icon: bag, id: 2 },
+  { name: '个护美妆', icon: COS, id: 2 },
   { name: '书籍潮玩', icon: book, id: 3 },
   { name: '服饰潮鞋', icon: cloth, id: 4 },
   { name: '其他产品', icon: menu, id: 5 }
