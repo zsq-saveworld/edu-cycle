@@ -222,4 +222,4 @@ onMounted(() => {
 })
 </script>
 
-<style scoped src="@/css/market.css"></style>
+<style scoped src="@/styles/market.css"></style>

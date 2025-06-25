@@ -4,49 +4,60 @@ const routes = [
   {
     path: '/login',
     name: 'Login',
-    component: () => import('@/views/LoginPage.vue'),
+    component: () => import('@/views/auth/Login.vue'),
     meta: { guestOnly: true }
   },
   {
     path: '/register',
     name: 'Register',
-    component: () => import('@/views/RegisterPage.vue'),
+    component: () => import('@/views/auth/Register.vue'),
     meta: { guestOnly: true }
   },
   {
     path: '/announcement',
     name: 'Announcement',
-    component: () => import('@/views/AnnouncementView.vue'),
-    meta: {
-      title: '校园快讯'
-    }
+    component: () => import('@/views/common/Announcement.vue'),
+    meta: { title: '校园快讯' }
   },
   {
     path: '/exchange',
     name: 'Exchange',
-    component: () => import('@/views/ExchangeMarket.vue'),
+    component: () => import('@/views/exchange/Exchange.vue'),
   },
   {
     path: '/faq',
     name: 'FAQ',
-    component: () => import('@/views/FAQPage.vue'),
+    component: () => import('@/views/common/FAQ.vue'),
     meta: { title: '常见问题' }
   },
   {
+    path: '/shopping',
+    name: 'shopping',
+    component: () => import('@/views/common/Home.vue'),
+    meta: { title: '购物首页' }
+  },
+  {
     path: '/',
-    redirect: '/shopping'
+    redirect: '/'
   },
   {
     path: '/home',
     name: 'Home',
-    component: () => import('@/views/HomePage.vue'),
+    component: () => import('@/views/common/HomeBACK.vue'),
     meta: { requiresAuth: true },
     children: [
+      // 添加默认子路由指向首页
+      {
+        path: '',
+        name: 'HomeDefault',
+        component: () => import('@/views/profile/workbench.vue'),
+        meta: { title: '首页' }
+      },
       // 工作台路由
       {
         path: 'workbench',
         name: 'Workbench',
-        component: () => import('@/views/WorkbenchPage.vue'),
+        component: () => import('@/views/profile/Workbench.vue'),
         meta: { 
           title: '工作台',
           requiresAuth: true
@@ -105,19 +116,13 @@ const routes = [
   {
     path: '/detail/:id',
     name: 'GoodsDetail',
-    component: () => import('@/views/goods/GoodsDetail.vue'),
+    component: () => import('@/views/goods/Detail.vue'),
     meta: { requiresAuth: false }
-  },
-  {
-    path: '/shopping',
-    name: 'shopping',
-    component: () => import('@/views/ShoppingPage.vue'),
-    meta: { title: '二手市场' }
   },
   {
     path: '/market',
     name: 'Market',
-    component: () => import('@/views/Market.vue'),
+    component: () => import('@/views/common/Market.vue'),
     meta: { title: '二手市场' }
   }
 ]

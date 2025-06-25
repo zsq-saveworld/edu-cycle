@@ -5,7 +5,7 @@
       <img src="/src/assets/BG.jpg" alt="背景图" class="bg-image" />
     </div>
     
-    <!-- 右侧登录表单区域 (30%) -->
+    <!-- 右侧注册表单区域 (30%) -->
     <div class="login-form">
       <div class="form-wrapper">
         <!-- Logo和标题 -->
@@ -14,10 +14,10 @@
           <span class="logo-text">校易淘</span>
         </div>
         
-        <h2>欢迎回来</h2>
-        <p class="subtitle">请登录您的账户</p>
+        <h2>创建账户</h2>
+        <p class="subtitle">加入校易淘</p>
         
-        <form @submit.prevent="handleLogin">
+        <form @submit.prevent="handleRegister">
           <div class="form-group">
             <label for="username">账号</label>
             <input 
@@ -36,7 +36,18 @@
               type="password" 
               v-model.trim="password" 
               required
-              placeholder="请输入您的密码"
+              placeholder="至少6位字符"
+            />
+          </div>
+          
+          <div class="form-group">
+            <label for="confirmPassword">确认密码</label>
+            <input 
+              id="confirmPassword"
+              type="password" 
+              v-model.trim="confirmPassword" 
+              required
+              placeholder="再次输入密码"
             />
           </div>
           
@@ -45,7 +56,7 @@
             :disabled="isLoading"
             :class="{ 'loading': isLoading }"
           >
-            <span v-if="!isLoading">登录</span>
+            <span v-if="!isLoading">注册</span>
             <span v-else class="loading-text">
               <span class="loading-dots">.</span>
               <span class="loading-dots">.</span>
@@ -55,7 +66,7 @@
         </form>
         
         <div class="register-link">
-          还没有账号？<a href="#" @click.prevent="goToRegister">立即注册</a>
+          已有账号？<a href="#" @click.prevent="goToLogin">立即登录</a>
         </div>
       </div>
     </div>
@@ -63,64 +74,55 @@
 </template>
 
 <script>
-import '@/css/login.css'
+import '@/styles/login.css'
 export default {
-  name: 'LoginPage',
+  name: 'RegisterPage',
   data() {
     return {
       username: '',
       password: '',
+      confirmPassword: '',
       isLoading: false
     };
   },
   methods: {
-    async handleLogin() {
-      if (!this.username || !this.password) {
-        this.$message.warning('请输入用户名和密码')
-        return
+    async handleRegister() {
+      // 密码一致性验证
+      if (this.password !== this.confirmPassword) {
+        this.$message.error('两次输入的密码不一致');
+        return;
       }
 
-      this.isLoading = true
+      // 密码强度验证（至少6位）
+      if (this.password.length < 6) {
+        this.$message.error('密码长度至少6位');
+        return;
+      }
+
+      this.isLoading = true;
       try {
-        const response = await this.$axios.post('/auth/login', {
+        const response = await this.$axios.post('/auth/register', {
           username: this.username,
           password: this.password
-        })
+        });
 
-        if (response.data.code !== 200) {
-          this.$message.error(response.data.message || '登录失败')
-          return
-        }
-
-        const token = response.data.data?.token
-        if (token) {
-          localStorage.setItem('token', token)
-          this.$message.success('登录成功，正在跳转...')
-           window.location.href = '/shopping'
+        if (response.data.code === 200) {
+          this.$message.success('注册成功，请登录');
+          this.$router.push('/login');
         } else {
-          this.$message.error('令牌获取失败')
+          this.$message.error(response.data.message || '注册失败');
         }
       } catch (error) {
-        if (error.response) {
-          const errorData = error.response.data
-          if (errorData.code === 400) {
-            this.$message.error(errorData.message)
-          } else {
-            this.$message.error(errorData.message || `请求错误：${error.response.status}`)
-          }
-        } else if (error.request) {
-          this.$message.error('网络连接异常，请检查网络')
-        } else {
-          this.$message.error('请求配置错误：' + error.message)
-        }
+        // 显示后端返回的具体错误信息
+        const msg = error.response?.data?.message || '注册失败';
+        this.$message.error(msg);
       } finally {
-        this.isLoading = false
+        this.isLoading = false;
       }
     },
-    goToRegister() {
-      this.$router.push('/register')
+    goToLogin() {
+      this.$router.push('/login');
     }
   }
 }
 </script>
-

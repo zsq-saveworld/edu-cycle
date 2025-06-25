@@ -206,4 +206,4 @@ onMounted(() => {
 })
 </script>
 
-<style scoped src="@/css/header.css"></style>
+<style scoped src="@/styles/header.css"></style>
