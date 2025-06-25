@@ -7,13 +7,19 @@
   -webkit-backface-visibility: hidden;
   perspective: 1000;
   -webkit-perspective: 1000;
+  max-width: 100vw; /* +++ 新增最大宽度限制 +++ */
+  overflow-x: hidden; /* +++ 防止水平溢出 +++ */
+  width: 100vw; /* +++ 确保宽度一致性 +++ */
 }
 
+/* 修改：添加宽度约束 */
 .market-content {
   max-width: 1200px;
   margin: 0 auto;
   padding: 20px;
   transform: translateZ(0);
+  width: 100%; /* +++ 确保宽度占满容器 +++ */
+  box-sizing: border-box; /* +++ 防止内边距导致宽度变化 +++ */
 }
 
 .filter-section {
@@ -211,12 +217,16 @@
 @media (max-width: 768px) {
   .market-content {
     padding: 15px;
+    max-width: 100vw; /* +++ 确保移动端宽度 +++ */
+    width: 100vw; /* +++ 强化宽度约束 +++ */
   }
   
   .goods-grid {
     grid-template-columns: repeat(auto-fill, minmax(160px, 1fr));
     gap: 15px;
     padding: 15px;
+    width: 100%; /* +++ 确保宽度占满 +++ */
+    box-sizing: border-box; /* +++ 防止内边距导致宽度变化 +++ */
   }
   
   .image-container {

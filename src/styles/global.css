@@ -1,0 +1,27 @@
+/* 解决页面切换时的抖动问题 */
+html {
+  overflow-y: scroll; /* 始终显示垂直滚动条 */
+  width: 100vw; /* 固定视口宽度 */
+}
+
+body {
+  margin: 0;
+  padding: 0;
+  overflow-x: hidden; /* 防止水平方向出现滚动条 */
+  min-width: 100vw; /* 确保最小宽度 */
+  max-width: 100vw; /* 确保最大宽度 */
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+}
+
+/* 新增：防止内容溢出导致水平滚动条 */
+* {
+  box-sizing: border-box; /* 确保内边距不影响布局宽度 */
+}
+
+/* +++ 强化所有页面容器约束 +++ */
+#app, .market-container, .main-container {
+  max-width: 100vw;
+  overflow-x: hidden;
+  width: 100vw; /* 确保宽度一致性 */
+}

@@ -6,6 +6,9 @@ import 'element-plus/dist/index.css'
 import { ElMessage, ElLoading } from 'element-plus'
 import config from '@/config'  // 导入配置文件
 
+// 添加全局样式解决页面抖动问题
+import '@/styles/global.css'  // +++ 新增全局样式导入 +++
+
 const app = createApp(App)
 
 // 配置axios实例
