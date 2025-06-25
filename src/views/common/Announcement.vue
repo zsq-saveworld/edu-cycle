@@ -181,7 +181,7 @@
   // 方法
   const goBack = () => {
     if (route.query.from === 'home') {
-      router.push('/')
+      router.push('/shopping')
     } else {
       router.push('/market')
     }
