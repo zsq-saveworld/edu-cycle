@@ -170,7 +170,7 @@ const handleSearch = () => {
 
 const handleSelect = (index) => {
   switch(index) {
-    case '1': router.push('/'); break
+    case '1': router.push('/shopping'); break
     case '2': router.push('/market'); break
     case '3': router.push('/exchange'); break
     case '4': router.push('/faq'); break
