@@ -41,9 +41,8 @@
 }
 
 .logo {
-  width: 40px;
-  height: 40px;
-  margin-right: 10px;
+  width: 150px; /* 放大Logo，修改此处数值可调整大小 */
+  margin-right: 0px;
 }
 
 .logo-text {
@@ -215,12 +214,8 @@ button:active {
   }
   
   .logo {
-    width: 36px;
-    height: 36px;
-  }
-  
-  .logo-text {
-    font-size: 18px;
+    width: 50px; /* 放大Logo，修改此处数值可调整大小 */
+    height: 50px; /* 放大Logo，修改此处数值可调整大小 */
   }
   
   h2 {

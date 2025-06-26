@@ -11,7 +11,6 @@
         <!-- Logo和标题 -->
         <div class="logo-container">
           <img src="@/assets/logo.png" alt="校易淘" class="logo" />
-          <span class="logo-text">校易淘</span>
         </div>
         
         <h2>欢迎回来</h2>

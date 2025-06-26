@@ -4,7 +4,6 @@
       <div class="header-left">
         <div class="logo">
           <img src="@/assets/logo.png"/>
-          <img src="@/assets/logofont.png"  />
         </div>
         
         <el-menu

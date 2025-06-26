@@ -2,7 +2,6 @@
    <el-aside width="230px" class="app-sidebar" :class="{ 'collapsed': collapsed }">
     <div class="logo">
       <img class="logo-main" src="@/assets/logo.png">
-      <img class="logo-text" src="@/assets/logofont.png" v-show="!collapsed"/>
     </div>
 
     <!-- 导航菜单 -->
@@ -85,8 +84,7 @@ defineProps({
 }
 
 .logo-main {
-  width: 80px; /* 放大主logo */
-  height: 80px;
+  width: 130px; /* 放大主logo */
   object-fit: contain;
   position: relative; /* 允许z-index生效 */
   z-index: 2; /* 主logo在上层 */
