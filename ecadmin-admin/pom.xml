@@ -60,7 +60,11 @@
             <groupId>com.ecadmin</groupId>
             <artifactId>ecadmin-generator</artifactId>
         </dependency>
-
+        <dependency>
+            <groupId>com.ecadmin</groupId>
+            <artifactId>ecadmin-market</artifactId>
+            <version>${project.version}</version>
+        </dependency>
     </dependencies>
 
     <build>

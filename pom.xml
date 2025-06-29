@@ -228,6 +228,8 @@
         <module>ecadmin-quartz</module>
         <module>ecadmin-generator</module>
         <module>ecadmin-common</module>
+        <!-- 更新模块名为 ecadmin-market -->
+        <module>ecadmin-market</module>
     </modules>
     <packaging>pom</packaging>
 

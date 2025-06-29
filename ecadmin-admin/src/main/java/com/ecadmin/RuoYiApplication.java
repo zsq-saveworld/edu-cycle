@@ -4,12 +4,10 @@ import org.springframework.boot.SpringApplication;
 import org.springframework.boot.autoconfigure.SpringBootApplication;
 import org.springframework.boot.autoconfigure.jdbc.DataSourceAutoConfiguration;
 
-/**
- * 启动程序
- * 
- * @author ruoyi
- */
-@SpringBootApplication(exclude = { DataSourceAutoConfiguration.class })
+@SpringBootApplication(
+    exclude = { DataSourceAutoConfiguration.class },
+    scanBasePackages = {"com.ecadmin", "com.market"}  // 扩展扫描路径
+)
 public class RuoYiApplication
 {
     public static void main(String[] args)
