@@ -7,7 +7,7 @@ ruoyi:
   # 版权年份
   copyrightYear: 2025
   # 文件路径 示例（ Windows配置D:/ruoyi/uploadPath，Linux配置 /home/ruoyi/uploadPath）
-  profile: D:/ruoyi/uploadPath
+  profile: E:/ruoyi/uploadPath
   # 获取ip地址开关
   addressEnabled: false
   # 验证码类型 math 数字计算 char 字符验证
@@ -127,3 +127,11 @@ xss:
   excludes: /system/notice
   # 匹配链接
   urlPatterns: /system/*,/monitor/*,/tool/*
+
+# 新增OSS配置 - 从market模块迁移
+oss:
+  endpoint: oss-cn-beijing.aliyuncs.com  # 北京区域endpoint
+  bucket: edu-cycle  # bucket名称
+  access-key-id: LTAI5tR41GwwuzkpAC34oXZ6  # AccessKey ID
+  access-key-secret: WO6hBEMeuFEEjLwricspYUH9iYKPpX  # AccessKey Secret
+  base-url: https://edu-cycle.oss-cn-beijing.aliyuncs.com/  # 基础访问URL

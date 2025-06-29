@@ -13,10 +13,10 @@ import java.util.Date;
 @Component
 public class JwtUtils {
 
-    @Value("${jwt.secret}")
+    @Value("${token.secret}")
     private String secret;
 
-    @Value("${jwt.expiration}")
+    @Value("${token.expireTime}")
     private long expiration;
 
     public String generateToken(String username) {
