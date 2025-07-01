@@ -6,7 +6,7 @@ import org.springframework.boot.autoconfigure.jdbc.DataSourceAutoConfiguration;
 
 @SpringBootApplication(
     exclude = { DataSourceAutoConfiguration.class },
-    scanBasePackages = {"com.ecadmin", "com.market"}  // 扩展扫描路径
+    scanBasePackages = {"com.ecadmin"}  // 扩展扫描路径
 )
 public class RuoYiApplication
 {
