@@ -38,7 +38,7 @@ const routes = [
   },
   {
     path: '/',
-    redirect: '/'
+    redirect: '/login'
   },
   {
     path: '/home',
