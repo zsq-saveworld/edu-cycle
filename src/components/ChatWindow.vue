@@ -9,6 +9,11 @@
         <i class="fa-solid fa-plus"></i>
         &nbsp;新会话
       </el-button>
+      <!-- 添加返回首页链接 -->
+      <div class="back-to-home" @click="goToHome">
+        <i class="fa-solid fa-house"></i>
+        <span>返回首页</span>
+      </div>
     </div>
     <div class="main-content">
       <div class="chat-container">
@@ -181,6 +186,11 @@ const newChat = () => {
   window.location.reload()
 }
 
+// 添加返回首页方法
+const goToHome = () => {
+  window.location.href = '/shopping'
+}
+
 </script>
 <style scoped>
 .app-layout {
@@ -195,6 +205,7 @@ const newChat = () => {
   display: flex;
   flex-direction: column;
   align-items: center;
+  position: relative;
 }
 
 .logo-section {
@@ -302,6 +313,26 @@ const newChat = () => {
   margin-right: 10px;
 }
 
+/* 添加返回首页链接样式 */
+.back-to-home {
+  position: absolute;
+  bottom: 20px;
+  display: flex;
+  align-items: center;
+  cursor: pointer;
+  color: #409eff;
+  font-size: 14px;
+  transition: color 0.3s;
+}
+
+.back-to-home:hover {
+  color: #66b1ff;
+}
+
+.back-to-home i {
+  margin-right: 5px;
+}
+
 /* 媒体查询，当设备宽度小于等于 768px 时应用以下样式 */
 @media (max-width: 768px) {
   .main-content {
@@ -318,6 +349,7 @@ const newChat = () => {
     justify-content: space-between;
     align-items: center;
     padding: 10px;
+    position: relative;
   }
 
   .logo-section {
@@ -339,6 +371,11 @@ const newChat = () => {
     width: auto;
     margin-top: 5px;
   }
+  
+  .back-to-home {
+    position: static;
+    margin-top: 10px;
+  }
 }
 
 /* 媒体查询，当设备宽度大于 768px 时应用原来的样式 */
@@ -359,6 +396,7 @@ const newChat = () => {
     display: flex;
     flex-direction: column;
     align-items: center;
+    position: relative;
   }
 
   .logo-section {
@@ -376,6 +414,11 @@ const newChat = () => {
   .new-chat-button {
     width: 100%;
     margin-top: 20px;
+  }
+  
+  .back-to-home {
+    position: absolute;
+    bottom: 20px;
   }
 }
 </style>

@@ -12,6 +12,16 @@ export default defineConfig({
   server: {
     hmr: {
       overlay: false
+    },
+  // 添加代理配置
+    proxy: {
+      '/api': {
+        target: 'http://localhost:6982',
+        changeOrigin: true,
+        rewrite: (path) => path.replace(/^\/api/, ''), // 保持 /api 前缀
+        secure: false
+      }
     }
   }
+
 })
