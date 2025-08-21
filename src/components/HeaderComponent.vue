@@ -74,6 +74,14 @@
           <span class="divider">|</span>
           <el-button type="text" class="register-btn" @click="handleRegister">注册</el-button>
         </div>
+        
+        <!-- AI助手按钮 -->
+        <div class="ai-assistant-button" @click="goToChat">
+          <div class="ai-button-content">
+            <span class="ai-text">AI CC</span>
+            <img src="@/assets/AILOGO.jpg" alt="AI助手" />
+          </div>
+        </div>
       </div>
     </div>
   </header>
@@ -199,6 +207,11 @@ const logout = () => {
   router.push('/login')
 }
 
+// AI助手跳转
+const goToChat = () => {
+  router.push('/chat')
+}
+
 // 初始化用户信息
 onMounted(() => {
   fetchUserInfo()
@@ -206,3 +219,39 @@ onMounted(() => {
 </script>
 
 <style scoped src="@/styles/header.css"></style>
+
+<style scoped>
+.ai-assistant-button {
+  cursor: pointer;
+  margin-left: 15px;
+  transition: transform 0.2s ease;
+}
+
+.ai-assistant-button:hover {
+  transform: scale(1.05);
+}
+
+.ai-button-content {
+  background: linear-gradient(45deg, #ff6b00, #ff8c00);
+  border-radius: 20px;
+  display: flex;
+  align-items: center;
+  padding: 5px 10px;
+  box-shadow: 0 2px 8px rgba(255, 107, 0, 0.3);
+}
+
+.ai-text {
+  color: white;
+  font-weight: bold;
+  font-size: 12px;
+  margin-right: 5px;
+  white-space: nowrap;
+}
+
+.ai-button-content img {
+  width: 30px;
+  height: 30px;
+  object-fit: cover;
+  border-radius: 50%;
+}
+</style>

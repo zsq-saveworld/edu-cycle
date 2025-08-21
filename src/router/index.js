@@ -125,6 +125,14 @@ const routes = [
     component: () => import('@/views/common/Market.vue'),
     meta: { title: '二手市场' }
   }
+  // 添加AI聊天窗口路由
+  ,
+  {
+    path: '/chat',
+    name: 'ChatWindow',
+    component: () => import('@/components/ChatWindow.vue'),
+    meta: { title: 'AI助手' }
+  }
 ]
 
 const router = createRouter({

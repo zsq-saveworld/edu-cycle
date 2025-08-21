@@ -95,6 +95,7 @@
         />
       </div>
     </div>
+    
   </div>
 </template>
 
@@ -247,9 +248,14 @@ const goToDetail = (goodsId) => {
   router.push(`/detail/${goodsId}`)
 }
 
+const goToChat = () => {
+  router.push('/chat')
+}
+
 onMounted(() => {
   fetchRandomGoods()
 })
 </script>
 
 <style scoped src="@/styles/shopping.css"></style>
+
