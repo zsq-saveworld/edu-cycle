@@ -57,7 +57,7 @@ public class SecurityConfig {
                                 "/swagger-ui/**",
                                 "/v2/api-docs/**",
                                 "/api/xiaozhi/chat",
-                                "/xiaozhi/**"
+                                "/ai/**"
                         ).permitAll()  // 允许所有用户访问指定路径
                         .anyRequest().authenticated()  // 其他所有请求都需要认证
                 )

@@ -11,11 +11,11 @@ import static dev.langchain4j.service.spring.AiServiceWiringMode.EXPLICIT;
     @AiService(wiringMode = EXPLICIT,
                 /*chatModel = "qwenChatModel",*/
                 streamingChatModel = "qwenStreamingChatModel",
-                chatMemoryProvider = "chatMemoryProviderXiaozhi",
+                chatMemoryProvider = "chatMemoryProviderAi",
                 tools="appointmentTools",
-                contentRetriever = "contentRetrieverXiaozhiPincone"
+                contentRetriever = "contentRetrieverAiPincone"
     )
-    public interface XiaozhiAgent {
+    public interface AiAgent {
         @SystemMessage(fromResource = "xiaozhi-prompt-template.txt")
         /*String chat(@MemoryId Long memoryId, @UserMessage String userMessage);*/
         Flux<String> chat(@MemoryId Long memoryId, @UserMessage String userMessage);
