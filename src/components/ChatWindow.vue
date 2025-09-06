@@ -124,7 +124,7 @@ const sendRequest = (message) => {
 
   axios
     .post(
-      '/api/xiaozhi/chat',
+      '/api/ai/chat',
       { memoryId: uuid.value, message },
       {
         responseType: 'stream', // 必须为合法值 "text"
