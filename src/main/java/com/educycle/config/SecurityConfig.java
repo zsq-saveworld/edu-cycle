@@ -49,7 +49,15 @@ public class SecurityConfig {
                                 "/goods/**",
                                 "/api/goods/**",
                                 "/api/goods/{id}",
-                                "/api/order/**"
+                                "/api/order/**",
+                                "/doc.html",
+                                "/webjars/**",
+                                "/v3/api-docs/**",
+                                "/swagger-resources/**",
+                                "/swagger-ui/**",
+                                "/v2/api-docs/**",
+                                "/api/xiaozhi/chat",
+                                "/xiaozhi/**"
                         ).permitAll()  // 允许所有用户访问指定路径
                         .anyRequest().authenticated()  // 其他所有请求都需要认证
                 )
