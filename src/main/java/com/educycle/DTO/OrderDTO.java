@@ -10,4 +10,5 @@ public class OrderDTO {
     private String dorm;
     private String remark;
     private BigDecimal amount;
+    private Integer buyerId;
 }
